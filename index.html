@@ -403,14 +403,14 @@ document.getElementById("modal").addEventListener("click",function(e){if(e.targe
 document.addEventListener("keydown",function(e){if(e.key==="Escape")cerrarModal();});
 
 function nombreLimpio(valor){
-  return String(valor||"").replace(/[<>]/g,"").replace(/\\s+/g," ").trim().slice(0,40);
+  return String(valor||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,40);
 }
 function personalizarTextos(root){
   if(!nombre)return;
   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   var node;
   while((node=walker.nextNode())){
-    if(node.nodeValue.indexOf("{nombre}")!==-1)node.nodeValue=node.nodeValue.replace(/\\{nombre\\}/g,nombre);
+    if(node.nodeValue.indexOf("{nombre}")!==-1)node.nodeValue=node.nodeValue.replace(/\{nombre\}/g,nombre);
   }
 }
 function aplicarNombre(){
