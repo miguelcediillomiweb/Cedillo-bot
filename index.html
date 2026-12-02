@@ -206,7 +206,7 @@ body.intro-lock{overflow:hidden}
 <main id="appContent">
   <header class="welcome-frame" aria-live="polite">
     <div class="greeting-line"><span id="greeting">¡Hola!</span><span class="greeting-emoji" id="greetingEmoji">☀️</span></div>
-    <p class="visit-note">Gracias por visitarme hoy</p>
+    <p class="visit-note" id="visitNote">Gracias por visitarme hoy</p>
     <div class="flip-clock" id="flipClock" role="timer" aria-label="Hora local">
       <div class="clock-group" id="clockHours"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
       <span class="clock-colon">:</span>
@@ -229,10 +229,17 @@ body.intro-lock{overflow:hidden}
 
   <section class="card" id="s0">
     <h1>Hola de nuevo a <span>C.E.D.I.L.L.O. bot</span></h1>
-    <p class="muted">Te voy a hacer la entrega de la nueva aplicación que la está rompiendo.</p>
-    <p>¿Cómo te llamas? Así llevo el control de quién la instala.</p>
-    <input id="nombre" placeholder="Tu nombre" autocomplete="given-name">
-    <div class="row"><button class="yes" type="button" onclick="paso1()">Continuar</button></div>
+    <div id="newVisitor">
+      <p class="muted">Te voy a hacer la entrega de la nueva aplicación que la está rompiendo.</p>
+      <p>¿Cómo te llamas? Así puedo darte una bienvenida personal y llevar el control de quién la instala.</p>
+      <input id="nombre" placeholder="Escribe tu nombre" autocomplete="given-name" maxlength="40">
+      <div class="row"><button class="yes" type="button" onclick="paso1()">Guardar mi nombre y continuar</button></div>
+    </div>
+    <div id="returningVisitor" class="hidden">
+      <p class="muted" id="personalWelcome"></p>
+      <p>Ya tengo tu nombre guardado. A partir de ahora, los mensajes de esta página estarán dirigidos a ti.</p>
+      <div class="row"><button class="yes" type="button" onclick="show('s1')">Continuar</button><button class="no" type="button" onclick="cambiarNombre()">Cambiar nombre</button></div>
+    </div>
   </section>
 </main>
 
@@ -245,7 +252,7 @@ body.intro-lock{overflow:hidden}
 
 <template id="tpl-s1">
   <div class="card">
-    <p>¿Recuerdas la vieja aplicación que usabas antes? Si aún la tienes en tu teléfono, desinstálala.</p>
+    <p>{nombre}, ¿recuerdas la vieja aplicación que usabas antes? Si aún la tienes en tu teléfono, desinstálala.</p>
     <p>Esta nueva aplicación hace exactamente lo mismo. Se autoactualiza constantemente, así que por el momento está funcionando al 100&nbsp;%.</p>
     <p><b>¿Te animas a probarla?</b></p>
     <div class="row"><button class="yes" type="button" onclick="show('s2')">Sí</button><button class="no" type="button" onclick="show('n1')">No</button></div>
@@ -253,7 +260,7 @@ body.intro-lock{overflow:hidden}
 </template>
 <template id="tpl-s2">
   <div class="card">
-    <p>Ven, anímate a descargarla y disfruta de horas de música en formato premium.</p>
+    <p>{nombre}, ya casi está todo listo. Anímate a descargarla y disfruta de horas de música en formato premium.</p>
     <p>Sabemos que todo esto es gratuito, pero aunque existe un creador, buscar las aplicaciones lleva tiempo. Así que, ¿cómo deseas agradecer la aplicación?</p>
     <p><b>¿Estarías dispuesto a donar un café para Cedillo Bot?</b></p>
     <div class="row"><button class="yes" type="button" onclick="show('d1')">Sí</button><button class="no" type="button" onclick="show('d2')">No</button></div>
@@ -262,21 +269,21 @@ body.intro-lock{overflow:hidden}
 <template id="tpl-d1">
   <div class="card">
     <p><span class="heart">❤️</span></p>
-    <p>Gracias nuevamente por tu confianza. Que te nazca de tu corazón donarme para un café, pero no es necesario.</p>
+    <p>{nombre}, gracias nuevamente por tu confianza. Que te nazca de tu corazón donarme para un café, pero no es necesario.</p>
     <p class="muted">Aquí tienes el link de descarga del archivo:</p>
     <a class="dl" href="#" data-dl>Descargar</a>
   </div>
 </template>
 <template id="tpl-d2">
   <div class="card">
-    <p>Me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
+    <p>{nombre}, me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
     <p>Aun así, aquí está la aplicación. No me gusta ser envidioso ni pedinche. Dale a descargar y de inmediato se va a instalar en tu teléfono.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
   </div>
 </template>
 <template id="tpl-n1">
   <div class="card">
-    <p>Gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
+    <p>{nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
     <p>Sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
   </div>
@@ -319,6 +326,7 @@ document.getElementById("enterApp").addEventListener("click",function(){
 // Se sustituirá por el enlace directo de descarga cuando esté listo.
 var DOWNLOAD_URL = "#";
 var nombre = "";
+var STORAGE_NAME_KEY = "cedilloBotNombre";
 document.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;});
 
 function actualizarSaludoYHora(){
@@ -326,8 +334,9 @@ function actualizarSaludoYHora(){
   var hora = ahora.getHours();
   var saludo = hora < 12 ? "¡Buenos días!" : hora < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
   var emoji = hora < 12 ? "🌅" : hora < 19 ? "🌤️" : "🌙";
-  document.getElementById("greeting").textContent = saludo;
+  document.getElementById("greeting").textContent = nombre ? saludo.replace("!", ", "+nombre+"!") : saludo;
   document.getElementById("greetingEmoji").textContent = emoji;
+  document.getElementById("visitNote").textContent = nombre ? "Qué gusto tenerte por aquí, "+nombre+". Esta visita es para ti." : "Gracias por visitarme hoy";
   var diaSemana = new Intl.DateTimeFormat("es-MX",{weekday:"long"}).format(ahora);
   var mes = new Intl.DateTimeFormat("es-MX",{month:"long"}).format(ahora);
   document.getElementById("calendarDay").textContent = diaSemana.toLocaleUpperCase("es-MX");
@@ -374,6 +383,7 @@ function show(id){
   if(!template)return;
   var target = document.getElementById("modalContent");
   target.replaceChildren(template.content.cloneNode(true));
+  personalizarTextos(target);
   target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;});
   enhanceSparkleButtons(target);
   var modal = document.getElementById("modal");
@@ -392,14 +402,43 @@ function cerrarModal(){
 document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)cerrarModal();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")cerrarModal();});
 
-function paso1(){
-  nombre = document.getElementById("nombre").value.trim();
-  if(nombre){
-    var safeName=nombre.replace(/[<>&"]/g,"");
-    document.querySelector("#s0 h1").innerHTML="Hola, "+safeName+" 👋";
+function nombreLimpio(valor){
+  return String(valor||"").replace(/[<>]/g,"").replace(/\\s+/g," ").trim().slice(0,40);
+}
+function personalizarTextos(root){
+  if(!nombre)return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  var node;
+  while((node=walker.nextNode())){
+    if(node.nodeValue.indexOf("{nombre}")!==-1)node.nodeValue=node.nodeValue.replace(/\\{nombre\\}/g,nombre);
   }
+}
+function aplicarNombre(){
+  document.querySelector("#s0 h1").textContent="¡Qué gusto tenerte aquí, "+nombre+"!";
+  document.getElementById("newVisitor").classList.add("hidden");
+  document.getElementById("returningVisitor").classList.remove("hidden");
+  document.getElementById("personalWelcome").textContent="¡Hola, "+nombre+"! Tu espacio en Cedillo Bot ya está listo.";
+  document.getElementById("greeting").textContent=(new Date().getHours()<12?"¡Buenos días, ":new Date().getHours()<19?"¡Buenas tardes, ":"¡Buenas noches, ")+nombre+"!";
+  document.getElementById("visitNote").textContent="Qué gusto tenerte por aquí, "+nombre+". Esta visita es para ti.";
+}
+function paso1(){
+  var escrito=nombreLimpio(document.getElementById("nombre").value);
+  if(!escrito){document.getElementById("nombre").focus();return;}
+  nombre=escrito;
+  try{localStorage.setItem(STORAGE_NAME_KEY,nombre);}catch(e){}
+  aplicarNombre();
   show("s1");
 }
+function cambiarNombre(){
+  document.getElementById("returningVisitor").classList.add("hidden");
+  document.getElementById("newVisitor").classList.remove("hidden");
+  document.getElementById("nombre").value=nombre;
+  document.getElementById("nombre").focus();
+}
+try{
+  nombre=nombreLimpio(localStorage.getItem(STORAGE_NAME_KEY));
+}catch(e){nombre="";}
+if(nombre)aplicarNombre();
 </script>
 </body>
 </html>
