@@ -21,6 +21,17 @@ main{width:min(100% - 30px,560px);margin:0 auto;padding:22px 0 60px}
 
 #clockDate{display:block;margin:12px 0 9px;color:#d9d2c5;font:500 .82rem/1.4 system-ui,sans-serif;letter-spacing:.035em}
 .flip-clock{display:flex;align-items:center;justify-content:center;gap:5px;color:#fff;font-family:system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+
+.calendar-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px auto 1px;max-width:390px}
+.calendar-card{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 7px;border:1px solid #bd4b32;border-radius:9px;background:linear-gradient(145deg,#30363b,#171b20);color:#fff;box-shadow:0 5px 13px #0005,inset 0 1px #ffffff16;font-family:system-ui,Arial,sans-serif}
+.calendar-label{color:#f0b49e;font-size:.66rem;font-weight:750;letter-spacing:.16em;line-height:1.3}
+.calendar-weekday strong{margin-top:5px;color:#fff;font-size:clamp(1rem,4.4vw,1.35rem);font-weight:850;letter-spacing:.035em;line-height:1.2}
+.calendar-date{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr;column-gap:5px}
+.calendar-date .calendar-label{grid-column:1/-1}
+.calendar-date strong{align-self:center;color:#fff;font-size:2.35rem;font-weight:850;line-height:1}
+.calendar-year{align-self:center;color:#f0b49e;font-size:.85rem;font-weight:700}
+@media(max-width:360px){.calendar-row{gap:7px}.calendar-card{min-height:84px;padding:7px 4px}.calendar-label{font-size:.6rem}}
+
 .clock-group{display:flex;gap:3px}
 .clock-digit{position:relative;display:block;overflow:hidden;width:clamp(29px,9vw,43px);height:clamp(43px,12vw,58px);border:1px solid #ffffff30;border-radius:7px;background:linear-gradient(145deg,#30363b,#171b20);color:#fff;font-size:clamp(1.7rem,8vw,2.55rem);font-weight:750;line-height:clamp(43px,12vw,58px);text-align:center;box-shadow:0 5px 12px #0005,inset 0 1px #ffffff18}
 .clock-digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0006;box-shadow:0 1px #ffffff18}
@@ -140,13 +151,23 @@ body.intro-lock{overflow:hidden}
   <header class="welcome-frame" aria-live="polite">
     <div class="greeting-line"><span id="greeting">¡Hola!</span><span class="greeting-emoji" id="greetingEmoji">☀️</span></div>
     <p class="visit-note">Gracias por visitarme hoy</p>
-    <time id="clockDate"></time>
     <div class="flip-clock" id="flipClock" role="timer" aria-label="Hora local">
       <div class="clock-group" id="clockHours"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
       <span class="clock-colon">:</span>
       <div class="clock-group" id="clockMinutes"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
       <span class="clock-colon">:</span>
       <div class="clock-group" id="clockSeconds"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
+    </div>
+    <div class="calendar-row" aria-label="Calendario de hoy">
+      <div class="calendar-card calendar-weekday">
+        <span class="calendar-label">HOY ES</span>
+        <strong id="calendarDay">MARTES</strong>
+      </div>
+      <div class="calendar-card calendar-date">
+        <span class="calendar-label" id="calendarMonth">DICIEMBRE</span>
+        <strong id="calendarNumber">01</strong>
+        <span class="calendar-year" id="calendarYear">2026</span>
+      </div>
     </div>
   </header>
 
@@ -227,8 +248,12 @@ function actualizarSaludoYHora(){
   var emoji = hora < 12 ? "🌅" : hora < 19 ? "🌤️" : "🌙";
   document.getElementById("greeting").textContent = saludo;
   document.getElementById("greetingEmoji").textContent = emoji;
-  var fecha = new Intl.DateTimeFormat("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(ahora);
-  document.getElementById("clockDate").textContent = fecha.charAt(0).toUpperCase()+fecha.slice(1);
+  var diaSemana = new Intl.DateTimeFormat("es-MX",{weekday:"long"}).format(ahora);
+  var mes = new Intl.DateTimeFormat("es-MX",{month:"long"}).format(ahora);
+  document.getElementById("calendarDay").textContent = diaSemana.toLocaleUpperCase("es-MX");
+  document.getElementById("calendarMonth").textContent = mes.toLocaleUpperCase("es-MX");
+  document.getElementById("calendarNumber").textContent = String(ahora.getDate()).padStart(2,"0");
+  document.getElementById("calendarYear").textContent = ahora.getFullYear();
   actualizarDigitos("clockHours",String(hora).padStart(2,"0"));
   actualizarDigitos("clockMinutes",String(ahora.getMinutes()).padStart(2,"0"));
   actualizarDigitos("clockSeconds",String(ahora.getSeconds()).padStart(2,"0"));
