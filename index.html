@@ -190,6 +190,31 @@ body.intro-lock{overflow:hidden}
 @keyframes tvBlack{to{background:#000}}
 @keyframes tvShrink{0%{height:100vh;opacity:1;transform:scaleY(1)}75%{height:3px;opacity:1;transform:scaleY(1)}100%{height:1px;opacity:0;transform:scaleY(.1)}}
 @keyframes tvDot{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(.1)}}
+
+/* Pantalla de carga de Cedillo Bot: dura siete segundos */
+#cedilloLoader{position:fixed;inset:0;z-index:1500;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;background:#111214;color:#f5f1e9;font-family:system-ui,Arial,sans-serif;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+#cedilloLoader.active{opacity:1;visibility:visible;pointer-events:auto}
+#cedilloLoader .loading-title{margin:0;color:#f5f1e9;font-size:clamp(1.25rem,5vw,1.65rem);font-weight:800;letter-spacing:.28em;text-transform:uppercase}
+#cedilloLoader .loading-brand{margin:0;color:#d65b43;font-size:clamp(.95rem,4vw,1.15rem);font-weight:800;letter-spacing:.32em}
+#cedilloLoader .face{display:block;width:min(48vw,220px);height:auto;color:#d65b43;overflow:visible}
+#cedilloLoader .face__eyes,#cedilloLoader .face__eye-lid,#cedilloLoader .face__mouth-left,#cedilloLoader .face__mouth-right,#cedilloLoader .face__nose,#cedilloLoader .face__pupil{animation:cedilloEyes 1s .3s cubic-bezier(.65,0,.35,1) forwards}
+#cedilloLoader .face__eye-lid,#cedilloLoader .face__pupil{animation-duration:4s;animation-delay:1.3s;animation-iteration-count:infinite}
+#cedilloLoader .face__eye-lid{animation-name:cedilloEyeLid}
+#cedilloLoader .face__mouth-left,#cedilloLoader .face__mouth-right{animation-timing-function:cubic-bezier(.33,1,.68,1)}
+#cedilloLoader .face__mouth-left{animation-name:cedilloMouthLeft}
+#cedilloLoader .face__mouth-right{animation-name:cedilloMouthRight}
+#cedilloLoader .face__nose{animation-name:cedilloNose}
+#cedilloLoader .face__pupil{animation-name:cedilloPupil}
+@keyframes cedilloEyeLid{0%,40%,45%,100%{transform:translateY(0)}42.5%{transform:translateY(17.5px)}}
+@keyframes cedilloEyes{from{transform:translateY(112.5px)}to{transform:translateY(15px)}}
+@keyframes cedilloPupil{0%,37.5%,40%,45%,87.5%,100%{stroke-dashoffset:0;transform:translate(0,0)}12.5%,25%,62.5%,75%{stroke-dashoffset:0;transform:translate(-35px,0)}42.5%{stroke-dashoffset:35;transform:translate(0,17.5px)}}
+@keyframes cedilloMouthLeft{0%,50%{stroke-dashoffset:-102}100%{stroke-dashoffset:0}}
+@keyframes cedilloMouthRight{0%,50%{stroke-dashoffset:102}100%{stroke-dashoffset:0}}
+@keyframes cedilloNose{from{transform:translate(0,0)}to{transform:translate(0,22.5px)}}
+#cedilloLoader.active{animation:loaderFinish 7s linear forwards}
+@keyframes loaderFinish{0%,94%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cedilloLoader .face__eyes,#cedilloLoader .face__eye-lid,#cedilloLoader .face__mouth-left,#cedilloLoader .face__mouth-right,#cedilloLoader .face__nose,#cedilloLoader .face__pupil{animation:none}}
+
 </style>
 </head>
 <body class="intro-lock">
@@ -211,6 +236,27 @@ body.intro-lock{overflow:hidden}
     <p class="intro-tagline">Todo lo que buscas, en una nueva experiencia.</p>
     <button class="intro-enter" id="enterApp" type="button">Entrar</button>
   </section>
+</div>
+
+
+<div id="cedilloLoader" aria-live="polite" aria-label="Cargando Cedillo Bot">
+  <p class="loading-title">Cargando</p>
+  <main>
+    <svg class="face" viewBox="0 0 320 380" role="img" aria-label="Animación de una cara que mira y parpadea">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="25">
+        <g class="face__eyes" transform="translate(0,112.5)">
+          <g transform="translate(15,0)"><polyline class="face__eye-lid" points="37,0 0,120 75,120"/><polyline class="face__pupil" points="55,120 55,155" stroke-dasharray="35 35"/></g>
+          <g transform="translate(230,0)"><polyline class="face__eye-lid" points="37,0 0,120 75,120"/><polyline class="face__pupil" points="55,120 55,155" stroke-dasharray="35 35"/></g>
+        </g>
+        <rect class="face__nose" rx="4" ry="4" x="132.5" y="112.5" width="55" height="155"/>
+        <g stroke-dasharray="102 102" transform="translate(65,334)">
+          <path class="face__mouth-left" d="M 0 30 C 0 30 40 0 95 0" stroke-dashoffset="-102"/>
+          <path class="face__mouth-right" d="M 95 0 C 150 0 190 30 190 30" stroke-dashoffset="102"/>
+        </g>
+      </g>
+    </svg>
+  </main>
+  <p class="loading-brand">C.E.D.I.L.L.O. BOT</p>
 </div>
 
 <main id="appContent">
@@ -333,10 +379,16 @@ enhanceSparkleButtons(document);
 
 var introScreen=document.getElementById("introScreen");
 document.getElementById("enterApp").addEventListener("click",function(){
+  var loader=document.getElementById("cedilloLoader");
   introScreen.classList.add("leaving");
-  document.body.classList.remove("intro-lock");
-  document.getElementById("appContent").classList.add("entered");
-  window.setTimeout(function(){introScreen.remove();},700);
+  loader.classList.add("active");
+  window.setTimeout(function(){
+    introScreen.remove();
+    loader.classList.remove("active");
+    loader.remove();
+    document.body.classList.remove("intro-lock");
+    document.getElementById("appContent").classList.add("entered");
+  },7000);
 });
 
 // Descarga directa del archivo, sin abrir la vista previa de Drive.
