@@ -10,13 +10,14 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
 main{width:min(100% - 30px,560px);margin:0 auto;padding:22px 0 60px}
-.welcome-frame{position:relative;background:var(--ink);color:#f8f5ed;padding:22px 20px 18px;border:1px solid #343a3e;outline:1px solid var(--ink);outline-offset:4px;margin:8px 4px 34px;text-align:center;box-shadow:var(--shadow)}
+.welcome-frame{position:relative;background:var(--ink);color:#f8f5ed;padding:22px 20px 18px;border:2px solid #bd4b32;outline:1px solid #ffd2a1;outline-offset:4px;margin:8px 4px 34px;text-align:center;box-shadow:0 0 0 1px #ffd2a1,0 0 12px #bd4b3270,var(--shadow);animation:bannerElectric 2.2s ease-in-out infinite alternate;isolation:isolate}
 .welcome-frame:before,.welcome-frame:after{content:"";position:absolute;width:18px;height:18px;border-color:#c77b5e;border-style:solid}
 .welcome-frame:before{top:7px;left:7px;border-width:1px 0 0 1px}
 .welcome-frame:after{right:7px;bottom:7px;border-width:0 1px 1px 0}
 .greeting-line{display:flex;justify-content:center;align-items:center;gap:10px;font-size:clamp(1.45rem,6vw,2rem);font-weight:bold;letter-spacing:-.03em;line-height:1.2}
 .greeting-emoji{display:inline-block;font-family:system-ui,sans-serif;font-size:1.55em;animation:hello 2.4s ease-in-out infinite;transform-origin:70% 80%}
 @keyframes hello{0%,65%,100%{transform:rotate(0)}70%{transform:rotate(18deg)}76%{transform:rotate(-12deg)}82%{transform:rotate(16deg)}88%{transform:rotate(-5deg)}}
+@keyframes bannerElectric{from{border-color:#bd4b32;box-shadow:0 0 0 1px #ffd2a1,0 0 7px #bd4b3260,var(--shadow)}to{border-color:#ffb18d;box-shadow:0 0 0 2px #fff0d5,0 0 22px #ff633dbb,0 0 38px #bd4b3260,var(--shadow)}}
 .visit-note{margin:12px 0 0;color:#d9d2c5;font:500 .9rem/1.5 system-ui,sans-serif;letter-spacing:.02em}
 
 #clockDate{display:block;margin:12px 0 9px;color:#d9d2c5;font:500 .82rem/1.4 system-ui,sans-serif;letter-spacing:.035em}
@@ -213,7 +214,7 @@ body.intro-lock{overflow:hidden}
 @keyframes cedilloNose{from{transform:translate(0,0)}to{transform:translate(0,22.5px)}}
 #cedilloLoader.active{animation:loaderFinish 7s linear forwards}
 @keyframes loaderFinish{0%,94%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){#cedilloLoader .face__eyes,#cedilloLoader .face__eye-lid,#cedilloLoader .face__mouth-left,#cedilloLoader .face__mouth-right,#cedilloLoader .face__nose,#cedilloLoader .face__pupil{animation:none}}
+@media(prefers-reduced-motion:reduce){#cedilloLoader .face__eyes,#cedilloLoader .face__eye-lid,#cedilloLoader .face__mouth-left,#cedilloLoader .face__mouth-right,#cedilloLoader .face__nose,#cedilloLoader .face__pupil{animation:none}.welcome-frame{animation:none}}
 
 </style>
 </head>
@@ -233,7 +234,6 @@ body.intro-lock{overflow:hidden}
     <p class="intro-brand">C.E.D.I.L.L.O. BOT</p>
     <h1 class="intro-title">Bienvenido a<br><span>Cedillo Bot.</span></h1>
     <span class="intro-rule"></span>
-    <p class="intro-tagline">Todo lo que buscas, en una nueva experiencia.</p>
     <button class="intro-enter" id="enterApp" type="button">Entrar</button>
   </section>
 </div>
@@ -262,7 +262,6 @@ body.intro-lock{overflow:hidden}
 <main id="appContent">
   <header class="welcome-frame" aria-live="polite">
     <div class="greeting-line"><span id="greeting">¡Hola!</span><span class="greeting-emoji" id="greetingEmoji">☀️</span></div>
-    <p class="visit-note" id="visitNote">Gracias por visitarme hoy</p>
     <div class="flip-clock" id="flipClock" role="timer" aria-label="Hora local">
       <div class="clock-group" id="clockHours"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
       <span class="clock-colon">:</span>
@@ -305,6 +304,7 @@ body.intro-lock{overflow:hidden}
     <div class="modal-content" id="modalContent"></div>
   </section>
 </div>
+<div class="tv-exit" id="tvExit" aria-hidden="true"></div>
 
 <template id="tpl-s1">
   <div class="card">
@@ -388,6 +388,7 @@ document.getElementById("enterApp").addEventListener("click",function(){
     loader.remove();
     document.body.classList.remove("intro-lock");
     document.getElementById("appContent").classList.add("entered");
+    show("s1");
   },7000);
 });
 
@@ -402,10 +403,9 @@ function actualizarSaludoYHora(){
   var ahora = new Date();
   var hora = ahora.getHours();
   var saludo = hora < 12 ? "¡Buenos días!" : hora < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
-  var emoji = hora < 12 ? "🌅" : hora < 19 ? "🌤️" : "🌙";
+  var emoji = hora < 12 ? "☀️" : hora < 19 ? "⛅" : "🌛";
   document.getElementById("greeting").textContent = nombre ? saludo.replace("!", ", "+nombre+"!") : saludo;
   document.getElementById("greetingEmoji").textContent = emoji;
-  document.getElementById("visitNote").textContent = nombre ? "Qué gusto tenerte por aquí, "+nombre+". Esta visita es para ti." : "Gracias por visitarme hoy";
   var diaSemana = new Intl.DateTimeFormat("es-MX",{weekday:"long"}).format(ahora);
   var mes = new Intl.DateTimeFormat("es-MX",{month:"long"}).format(ahora);
   document.getElementById("calendarDay").textContent = diaSemana.toLocaleUpperCase("es-MX");
@@ -498,8 +498,6 @@ function aplicarNombre(){
   document.getElementById("newVisitor").classList.add("hidden");
   document.getElementById("returningVisitor").classList.remove("hidden");
   document.getElementById("personalWelcome").textContent="¡Hola, "+nombre+"! Tu espacio en Cedillo Bot ya está listo.";
-  document.getElementById("greeting").textContent=(new Date().getHours()<12?"¡Buenos días, ":new Date().getHours()<19?"¡Buenas tardes, ":"¡Buenas noches, ")+nombre+"!";
-  document.getElementById("visitNote").textContent="Qué gusto tenerte por aquí, "+nombre+". Esta visita es para ti.";
 }
 function paso1(){
   var escrito=nombreLimpio(document.getElementById("nombre").value);
