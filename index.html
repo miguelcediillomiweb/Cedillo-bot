@@ -18,7 +18,23 @@ main{width:min(100% - 30px,560px);margin:0 auto;padding:22px 0 60px}
 .greeting-emoji{display:inline-block;font-family:system-ui,sans-serif;font-size:1.55em;animation:hello 2.4s ease-in-out infinite;transform-origin:70% 80%}
 @keyframes hello{0%,65%,100%{transform:rotate(0)}70%{transform:rotate(18deg)}76%{transform:rotate(-12deg)}82%{transform:rotate(16deg)}88%{transform:rotate(-5deg)}}
 .visit-note{margin:12px 0 0;color:#d9d2c5;font:500 .9rem/1.5 system-ui,sans-serif;letter-spacing:.02em}
-#clock{display:block;margin-top:4px;color:#f0b49e;font:600 .9rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+
+#clockDate{display:block;margin:12px 0 9px;color:#d9d2c5;font:500 .82rem/1.4 system-ui,sans-serif;letter-spacing:.035em}
+.flip-clock{display:flex;align-items:center;justify-content:center;gap:5px;color:#fff;font-family:system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.clock-group{display:flex;gap:3px}
+.clock-digit{position:relative;display:block;overflow:hidden;width:clamp(29px,9vw,43px);height:clamp(43px,12vw,58px);border:1px solid #ffffff30;border-radius:7px;background:linear-gradient(145deg,#30363b,#171b20);color:#fff;font-size:clamp(1.7rem,8vw,2.55rem);font-weight:750;line-height:clamp(43px,12vw,58px);text-align:center;box-shadow:0 5px 12px #0005,inset 0 1px #ffffff18}
+.clock-digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0006;box-shadow:0 1px #ffffff18}
+.clock-digit .digit-current,.clock-digit .digit-next{position:absolute;inset:0;display:block;backface-visibility:hidden}
+.clock-digit .digit-next{transform:translateY(100%)}
+.clock-digit.roll .digit-current{animation:digitOut .32s ease-in forwards}
+.clock-digit.roll .digit-next{animation:digitIn .32s ease-out forwards}
+.clock-colon{color:#f0b49e;font:700 clamp(1.45rem,7vw,2.1rem)/1 system-ui,sans-serif;transform:translateY(-2px);animation:colonPulse 1s steps(2,end) infinite}
+@keyframes digitOut{to{transform:translateY(-100%);opacity:.35}}
+@keyframes digitIn{to{transform:translateY(0)}}
+@keyframes colonPulse{50%{opacity:.35}}
+@media(max-width:360px){.flip-clock{gap:3px}.clock-group{gap:2px}.clock-digit{width:27px}}
+@media(prefers-reduced-motion:reduce){.clock-digit.roll .digit-current,.clock-digit.roll .digit-next,.clock-colon{animation:none}.clock-digit .digit-next{transform:translateY(0)}}
+
 .card{background:var(--paper);border:1px solid var(--line);padding:24px 22px;margin-bottom:16px;box-shadow:0 10px 28px #28251d12;animation:appear .45s ease}
 
 /* Bordes eléctricos para tarjetas y ventanas emergentes */
@@ -124,7 +140,14 @@ body.intro-lock{overflow:hidden}
   <header class="welcome-frame" aria-live="polite">
     <div class="greeting-line"><span id="greeting">¡Hola!</span><span class="greeting-emoji" id="greetingEmoji">☀️</span></div>
     <p class="visit-note">Gracias por visitarme hoy</p>
-    <time id="clock"></time>
+    <time id="clockDate"></time>
+    <div class="flip-clock" id="flipClock" role="timer" aria-label="Hora local">
+      <div class="clock-group" id="clockHours"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
+      <span class="clock-colon">:</span>
+      <div class="clock-group" id="clockMinutes"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
+      <span class="clock-colon">:</span>
+      <div class="clock-group" id="clockSeconds"><span class="clock-digit">0</span><span class="clock-digit">0</span></div>
+    </div>
   </header>
 
   <section class="card" id="s0">
@@ -205,12 +228,42 @@ function actualizarSaludoYHora(){
   document.getElementById("greeting").textContent = saludo;
   document.getElementById("greetingEmoji").textContent = emoji;
   var fecha = new Intl.DateTimeFormat("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(ahora);
-  var reloj = new Intl.DateTimeFormat("es-MX",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(ahora);
-  document.getElementById("clock").textContent = fecha.charAt(0).toUpperCase()+fecha.slice(1)+" · "+reloj;
+  document.getElementById("clockDate").textContent = fecha.charAt(0).toUpperCase()+fecha.slice(1);
+  actualizarDigitos("clockHours",String(hora).padStart(2,"0"));
+  actualizarDigitos("clockMinutes",String(ahora.getMinutes()).padStart(2,"0"));
+  actualizarDigitos("clockSeconds",String(ahora.getSeconds()).padStart(2,"0"));
+}
+function actualizarDigitos(id,valor){
+  var grupo=document.getElementById(id);
+  Array.from(grupo.children).forEach(function(celda,i){
+    var actual=celda.querySelector(".digit-next")||celda.querySelector(".digit-current");
+    if(actual && actual.textContent===valor[i])return;
+    var anterior=celda.querySelector(".digit-current");
+    if(!anterior){
+      celda.textContent=valor[i];
+      celda.classList.remove("roll");
+      return;
+    }
+    celda.classList.remove("roll");
+    celda.replaceChildren();
+    var actualSpan=document.createElement("span");
+    actualSpan.className="digit-current";
+    actualSpan.textContent=anterior.textContent;
+    var siguiente=document.createElement("span");
+    siguiente.className="digit-next";
+    siguiente.textContent=valor[i];
+    celda.append(actualSpan,siguiente);
+    void celda.offsetWidth;
+    celda.classList.add("roll");
+    window.setTimeout(function(){
+      celda.classList.remove("roll");
+      celda.textContent=valor[i];
+      celda.innerHTML='<span class="digit-current">'+valor[i]+'</span>';
+    },340);
+  });
 }
 actualizarSaludoYHora();
-setInterval(actualizarSaludoYHora,1000);
-
+setInterval(actualizarSaludoYHora,250);
 function show(id){
   var template = document.getElementById("tpl-"+id);
   if(!template)return;
