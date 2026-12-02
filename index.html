@@ -18,6 +18,17 @@ main{width:min(100% - 30px,560px);margin:0 auto;padding:22px 0 60px}
 .greeting-emoji{display:inline-block;font-family:system-ui,sans-serif;font-size:1.55em;animation:hello 2.4s ease-in-out infinite;transform-origin:70% 80%}
 @keyframes hello{0%,65%,100%{transform:rotate(0)}70%{transform:rotate(18deg)}76%{transform:rotate(-12deg)}82%{transform:rotate(16deg)}88%{transform:rotate(-5deg)}}
 @keyframes bannerElectric{from{border-color:#bd4b32;box-shadow:0 0 0 1px #ffd2a1,0 0 7px #bd4b3260,var(--shadow)}to{border-color:#ffb18d;box-shadow:0 0 0 2px #fff0d5,0 0 22px #ff633dbb,0 0 38px #bd4b3260,var(--shadow)}}
+/* Emojis animados según cada momento */
+.mood-emoji{display:inline-block;margin:0 .18em;font-family:system-ui,sans-serif;font-size:1.55em;line-height:1;vertical-align:-.12em;transform-origin:50% 75%;animation:emojiFloat 2.2s ease-in-out infinite}
+.mood-emoji.think{animation:emojiThink 2.8s ease-in-out infinite}
+.mood-emoji.coffee{animation:emojiSteam 2s ease-in-out infinite}
+.mood-emoji.party{animation:emojiCelebrate 1.8s ease-in-out infinite}
+.mood-emoji.heart-pop{animation:beat 1s ease-in-out infinite}
+@keyframes emojiFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+@keyframes emojiThink{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-13deg) translateY(-4px)}65%{transform:rotate(10deg) translateY(1px)}}
+@keyframes emojiSteam{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-6px) rotate(5deg)}}
+@keyframes emojiCelebrate{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-7px) rotate(-12deg) scale(1.08)}50%{transform:translateY(0) rotate(10deg) scale(1)}75%{transform:translateY(-4px) rotate(-7deg)}}
+@media(prefers-reduced-motion:reduce){.mood-emoji{animation:none}}
 .visit-note{margin:12px 0 0;color:#d9d2c5;font:500 .9rem/1.5 system-ui,sans-serif;letter-spacing:.02em}
 
 #clockDate{display:block;margin:12px 0 9px;color:#d9d2c5;font:500 .82rem/1.4 system-ui,sans-serif;letter-spacing:.035em}
@@ -310,7 +321,7 @@ body.intro-lock{overflow:hidden}
   <div class="card">
     <p>{nombre}, ¿recuerdas la vieja aplicación que usabas antes? Si aún la tienes en tu teléfono, desinstálala.</p>
     <p>Esta nueva aplicación hace exactamente lo mismo. Se autoactualiza constantemente, así que por el momento está funcionando al 100&nbsp;%.</p>
-    <p><b>¿Te animas a probarla?</b></p>
+    <p><span class="mood-emoji think" aria-hidden="true">🤔</span> <b>¿Te animas a probarla?</b></p>
     <div class="row"><button class="yes" type="button" onclick="show('s2')">Sí</button><button class="no" type="button" onclick="show('n1')">No</button></div>
   </div>
 </template>
@@ -318,13 +329,13 @@ body.intro-lock{overflow:hidden}
   <div class="card">
     <p>{nombre}, ya casi está todo listo. Anímate a descargarla y disfruta de horas de música en formato premium.</p>
     <p>Sabemos que todo esto es gratuito, pero aunque existe un creador, buscar las aplicaciones lleva tiempo. Así que, ¿cómo deseas agradecer la aplicación?</p>
-    <p><b>¿Estarías dispuesto a donar un café para Cedillo Bot?</b></p>
+    <p><span class="mood-emoji coffee" aria-hidden="true">☕</span> <b>¿Estarías dispuesto a donar un café para Cedillo Bot?</b></p>
     <div class="row"><button class="yes" type="button" onclick="show('d1')">Sí</button><button class="no" type="button" onclick="show('d2')">No</button></div>
   </div>
 </template>
 <template id="tpl-d1">
   <div class="card">
-    <p><span class="heart">❤️</span></p>
+    <p><span class="heart" aria-label="Corazón animado">❤️</span> <span class="mood-emoji party" aria-hidden="true">✨</span></p>
     <p>{nombre}, gracias nuevamente por tu confianza. Que te nazca de tu corazón donarme para un café, pero no es necesario.</p>
     <p class="muted">Aquí tienes el link de descarga del archivo:</p>
     <a class="dl" href="#" data-dl>Descargar</a>
@@ -334,7 +345,7 @@ body.intro-lock{overflow:hidden}
 </template>
 <template id="tpl-d2">
   <div class="card">
-    <p>{nombre}, me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
+    <p><span class="mood-emoji think" aria-hidden="true">😅</span> {nombre}, me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
     <p>Aun así, aquí está la aplicación. No me gusta ser envidioso ni pedinche. Dale a descargar y de inmediato se va a instalar en tu teléfono.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
     <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
@@ -343,7 +354,7 @@ body.intro-lock{overflow:hidden}
 </template>
 <template id="tpl-n1">
   <div class="card">
-    <p>{nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
+    <p><span class="mood-emoji party" aria-hidden="true">🙌</span> {nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
     <p>Sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
     <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
@@ -388,7 +399,7 @@ document.getElementById("enterApp").addEventListener("click",function(){
     loader.remove();
     document.body.classList.remove("intro-lock");
     document.getElementById("appContent").classList.add("entered");
-    show("s1");
+    if(nombre){show("s1");}
   },7000);
 });
 
@@ -494,6 +505,7 @@ function personalizarTextos(root){
   }
 }
 function aplicarNombre(){
+  document.getElementById("s0").classList.add("hidden");
   document.querySelector("#s0 h1").textContent="¡Qué gusto tenerte aquí, "+nombre+"!";
   document.getElementById("newVisitor").classList.add("hidden");
   document.getElementById("returningVisitor").classList.remove("hidden");
