@@ -180,7 +180,16 @@ body.intro-lock{overflow:hidden}
   .sparkle-action,.sparkle-action *{animation:none!important;transition:none!important}
   .sparkle-action:is(:hover,:focus-visible),.sparkle-action.sparkle-touched{transform:none}
 }
-
+/* Salida con apagado de televisión */
+.tv-exit{position:fixed;inset:0;z-index:2000;background:#000;opacity:0;visibility:hidden;pointer-events:none}
+.tv-exit.active{visibility:visible;opacity:1;animation:tvBlack .18s linear forwards}
+.tv-exit:before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:#fff;box-shadow:0 0 18px 5px #fff;transform:scaleY(1);transform-origin:center;opacity:0}
+.tv-exit.active:before{opacity:1;animation:tvShrink .65s ease-in forwards}
+.tv-exit:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 7px #fff;opacity:0;transform:translate(-50%,-50%)}
+.tv-exit.active:after{animation:tvDot .9s ease-out .55s forwards}
+@keyframes tvBlack{to{background:#000}}
+@keyframes tvShrink{0%{height:100vh;opacity:1;transform:scaleY(1)}75%{height:3px;opacity:1;transform:scaleY(1)}100%{height:1px;opacity:0;transform:scaleY(.1)}}
+@keyframes tvDot{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(.1)}}
 </style>
 </head>
 <body class="intro-lock">
@@ -273,6 +282,8 @@ body.intro-lock{overflow:hidden}
     <p>{nombre}, gracias nuevamente por tu confianza. Que te nazca de tu corazón donarme para un café, pero no es necesario.</p>
     <p class="muted">Aquí tienes el link de descarga del archivo:</p>
     <a class="dl" href="#" data-dl>Descargar</a>
+    <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
+    <div class="row"><button class="yes" type="button" onclick="apagarWeb()">Salir de la web</button></div>
   </div>
 </template>
 <template id="tpl-d2">
@@ -280,6 +291,8 @@ body.intro-lock{overflow:hidden}
     <p>{nombre}, me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
     <p>Aun así, aquí está la aplicación. No me gusta ser envidioso ni pedinche. Dale a descargar y de inmediato se va a instalar en tu teléfono.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
+    <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
+    <div class="row"><button class="yes" type="button" onclick="apagarWeb()">Salir de la web</button></div>
   </div>
 </template>
 <template id="tpl-n1">
@@ -287,6 +300,8 @@ body.intro-lock{overflow:hidden}
     <p>{nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
     <p>Sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
+    <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
+    <div class="row"><button class="yes" type="button" onclick="apagarWeb()">Salir de la web</button></div>
   </div>
 </template>
 
@@ -324,8 +339,9 @@ document.getElementById("enterApp").addEventListener("click",function(){
   window.setTimeout(function(){introScreen.remove();},700);
 });
 
-// Se sustituirá por el enlace directo de descarga cuando esté listo.
-var DOWNLOAD_URL = "#";
+// Descarga directa del archivo, sin abrir la vista previa de Drive.
+var DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
+var descargaAutomaticaIniciada = false;
 var nombre = "";
 var STORAGE_NAME_KEY = "cedilloBotNombre";
 document.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;});
@@ -385,7 +401,7 @@ function show(id){
   var target = document.getElementById("modalContent");
   target.replaceChildren(template.content.cloneNode(true));
   personalizarTextos(target);
-  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;});
+  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.setAttribute("download","");a.setAttribute("rel","noopener");});
   enhanceSparkleButtons(target);
   var modal = document.getElementById("modal");
   modal.classList.add("open");
@@ -393,6 +409,17 @@ function show(id){
   document.body.style.overflow="hidden";
   var firstButton = target.querySelector("button");
   if(firstButton)firstButton.focus();
+  if(["d1","d2","n1"].indexOf(id)!==-1 && !descargaAutomaticaIniciada){
+    descargaAutomaticaIniciada=true;
+    var descarga=document.createElement("a");
+    descarga.href=DOWNLOAD_URL;descarga.setAttribute("download","");descarga.style.display="none";
+    document.body.appendChild(descarga);descarga.click();descarga.remove();
+  }
+}
+function apagarWeb(){
+  cerrarModal();
+  document.getElementById("tvExit").classList.add("active");
+  window.setTimeout(function(){window.location.replace("about:blank");},1100);
 }
 function cerrarModal(){
   var modal=document.getElementById("modal");
