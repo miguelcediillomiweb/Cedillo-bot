@@ -335,16 +335,16 @@ body.intro-lock{overflow:hidden}
 <template id="tpl-s1">
   <div class="card">
     <p><span class="mood-emoji alert" aria-hidden="true">📢</span> {nombre}, ¿recuerdas la vieja aplicación que usabas antes? Si aún la tienes en tu teléfono, desinstálala.</p>
-    <p><span class="mood-emoji success" aria-hidden="true">🚀</span> Esta nueva aplicación hace exactamente lo mismo. Se autoactualiza constantemente, así que por el momento está funcionando al 100&nbsp;%.</p>
-    <p><span class="mood-emoji think" aria-hidden="true">🤔</span> <b>¿Te animas a probarla?</b></p>
+    <p><span class="mood-emoji success" aria-hidden="true">🚀</span> {nombre}, esta nueva aplicación hace exactamente lo mismo. Se autoactualiza constantemente, así que por el momento está funcionando al 100&nbsp;%.</p>
+    <p><span class="mood-emoji think" aria-hidden="true">🤔</span> <b>{nombre}, ¿te animas a probarla?</b></p>
     <div class="row"><button class="yes" type="button" onclick="show('s2')">Sí 🙌</button><button class="no" type="button" onclick="show('n1')">No 😅</button></div>
   </div>
 </template>
 <template id="tpl-s2">
   <div class="card">
     <p><span class="mood-emoji success" aria-hidden="true">🎉</span> {nombre}, ya casi está todo listo. Anímate a descargarla y disfruta de horas de música en formato premium.</p>
-    <p><span class="mood-emoji tech" aria-hidden="true">🎵</span> Sabemos que todo esto es gratuito, pero aunque existe un creador, buscar las aplicaciones lleva tiempo. Así que, ¿cómo deseas agradecer la aplicación?</p>
-    <p><span class="mood-emoji coffee" aria-hidden="true">☕</span> <b>¿Estarías dispuesto a donar un café para Cedillo Bot?</b></p>
+    <p><span class="mood-emoji tech" aria-hidden="true">🎵</span> {nombre}, sabemos que todo esto es gratuito, pero aunque existe un creador, buscar las aplicaciones lleva tiempo. Así que, ¿cómo deseas agradecer la aplicación?</p>
+    <p><span class="mood-emoji coffee" aria-hidden="true">☕</span> <b>{nombre}, ¿estarías dispuesto a donar un café para Cedillo Bot?</b></p>
     <div class="row"><button class="yes" type="button" onclick="show('d1')">Sí ☕</button><button class="no" type="button" onclick="show('d2')">No 😅</button></div>
   </div>
 </template>
@@ -374,7 +374,7 @@ body.intro-lock{overflow:hidden}
 <template id="tpl-n1">
   <div class="card">
     <p><span class="mood-emoji party" aria-hidden="true">🙌</span> {nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
-    <p><span class="mood-emoji bye" aria-hidden="true">👋</span> Sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
+    <p><span class="mood-emoji bye" aria-hidden="true">👋</span> {nombre}, sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
     <div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la respuesta anterior</button></div>
     <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
