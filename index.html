@@ -269,7 +269,7 @@ body.intro-lock{overflow:hidden}
     <p class="intro-brand">C.E.D.I.L.L.O. BOT</p>
     <h1 class="intro-title">Bienvenido a<br><span>Cedillo Bot.</span></h1>
     <span class="intro-rule"></span>
-    <button class="intro-enter" id="enterApp" type="button">Entrar</button>
+    <button class="intro-enter" id="enterApp" type="button" onclick="entrarAlBot()">Entrar</button>
   </section>
 </div>
 
@@ -486,27 +486,22 @@ function entrarAlBot(){
   entradaIniciada=true;
   var loader=document.getElementById("cedilloLoader");
   var app=document.getElementById("appContent");
-  if(enterButton){enterButton.disabled=true;enterButton.textContent="CARGANDO…";}
-  // Mostrar el contenido desde el principio, detrás de la pantalla de carga.
+  // El contenido queda preparado antes de retirar la bienvenida.
   if(app)app.classList.add("entered");
   document.body.classList.remove("intro-lock");
+  if(enterButton){enterButton.disabled=true;enterButton.textContent="Entrando…";}
   if(introScreen)introScreen.classList.add("leaving");
   if(loader)loader.classList.add("active");
-  // Retirar siempre las pantallas de entrada; no dejar la web bloqueada.
+  // Retirar la bienvenida tras su fundido y terminar la carga sin bloquear la página.
   window.setTimeout(function(){
     if(introScreen&&introScreen.isConnected)introScreen.remove();
+  },700);
+  window.setTimeout(function(){
     if(loader&&loader.isConnected)loader.remove();
     if(app)app.classList.add("entered");
     document.body.classList.remove("intro-lock");
   },3200);
 }
-if(enterButton){
-  enterButton.addEventListener("click",entrarAlBot);
-  enterButton.addEventListener("touchend",function(e){
-    if(!entradaIniciada){e.preventDefault();entrarAlBot();}
-  },{passive:false});
-}
-
 // Descarga directa del archivo, sin abrir la vista previa de Drive.
 var DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
 var descargaAutomaticaIniciada = false;
