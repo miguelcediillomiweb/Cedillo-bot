@@ -318,8 +318,9 @@ body.intro-lock{overflow:hidden}
     </div>
     <div id="returningVisitor" class="hidden">
       <p class="muted" id="personalWelcome"></p>
-      <p>Ya tengo tu nombre guardado. A partir de ahora, los mensajes de esta página estarán dirigidos a ti.</p>
-      <div class="row"><button class="yes" type="button" onclick="show('s1')">Continuar</button><button class="no" type="button" onclick="cambiarNombre()">Cambiar nombre</button></div>
+      <p id="returnQuestion"></p>
+      <div class="row"><button class="yes" type="button" onclick="show('s1')">Sí 🙌</button><button class="no" type="button" onclick="show('n1')">No, gracias</button></div>
+      <div class="row"><button class="no" type="button" onclick="cambiarNombre()">Cambiar nombre</button></div>
     </div>
   </section>
 </main>
@@ -331,57 +332,56 @@ body.intro-lock{overflow:hidden}
   </section>
 </div>
 <div class="tv-exit" id="tvExit" aria-hidden="true"></div>
+<div class="modal" id="estrenoModal" role="dialog" aria-modal="true" aria-hidden="true">
+<section class="modal-panel"><button class="modal-close" type="button" aria-label="Cerrar estreno" onclick="cerrarEstreno()">×</button>
+<div class="card" style="text-align:center"><h2>🎬 Próximo estreno</h2><p>Estamos preparando el comercial de Zona de Entretenimiento.</p><p>Muy pronto podrás verlo aquí, {nombre}. ¡Espéralo!</p><button class="yes" type="button" onclick="cerrarEstreno()">Entendido</button></div></section></div>
 
-<template id="tpl-s1">
-  <div class="card">
-    <p><span class="mood-emoji alert" aria-hidden="true">📢</span> {nombre}, ¿recuerdas la vieja aplicación que usabas antes? Si aún la tienes en tu teléfono, desinstálala.</p>
-    <p><span class="mood-emoji success" aria-hidden="true">🚀</span> {nombre}, esta nueva aplicación hace exactamente lo mismo. Se autoactualiza constantemente, así que por el momento está funcionando al 100&nbsp;%.</p>
-    <p><span class="mood-emoji think" aria-hidden="true">🤔</span> <b>{nombre}, ¿te animas a probarla?</b></p>
-    <div class="row"><button class="yes" type="button" onclick="show('s2')">Sí 🙌</button><button class="no" type="button" onclick="show('n1')">No 😅</button></div>
-  </div>
-</template>
-<template id="tpl-s2">
-  <div class="card">
-    <p><span class="mood-emoji success" aria-hidden="true">🎉</span> {nombre}, ya casi está todo listo. Anímate a descargarla y disfruta de horas de música en formato premium.</p>
-    <p><span class="mood-emoji tech" aria-hidden="true">🎵</span> {nombre}, sabemos que todo esto es gratuito, pero aunque existe un creador, buscar las aplicaciones lleva tiempo. Así que, ¿cómo deseas agradecer la aplicación?</p>
-    <p><span class="mood-emoji coffee" aria-hidden="true">☕</span> <b>{nombre}, ¿estarías dispuesto a donar un café para Cedillo Bot?</b></p>
-    <div class="row"><button class="yes" type="button" onclick="show('d1')">Sí ☕</button><button class="no" type="button" onclick="show('d2')">No 😅</button></div>
-  </div>
-</template>
-<template id="tpl-d1">
-  <div class="card">
-    <p><span class="heart" aria-label="Corazón animado">❤️</span> <span class="mood-emoji party" aria-hidden="true">✨</span></p>
-    <p>{nombre}, gracias nuevamente por tu confianza. Que te nazca de tu corazón donarme para un café, pero no es necesario.</p>
-    <p class="muted"><span class="mood-emoji tech" aria-hidden="true">📲</span> Aquí tienes el link de descarga del archivo:</p>
-    <a class="dl" href="#" data-dl>📥 Descargar</a>
-    <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
-    <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
-    <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
-    <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
-  </div>
-</template>
-<template id="tpl-d2">
-  <div class="card">
-    <p><span class="mood-emoji think" aria-hidden="true">😅</span> {nombre}, me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
-    <p><span class="mood-emoji success" aria-hidden="true">🤝</span> Aun así, aquí está la aplicación. No me gusta ser envidioso ni pedinche. Dale a descargar y de inmediato se va a instalar en tu teléfono.</p>
-    <a class="dl" href="#" data-dl>Descargar</a>
-    <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
-    <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
-    <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
-    <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
-  </div>
-</template>
-<template id="tpl-n1">
-  <div class="card">
-    <p><span class="mood-emoji party" aria-hidden="true">🙌</span> {nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
-    <p><span class="mood-emoji bye" aria-hidden="true">👋</span> {nombre}, sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
-    <a class="dl" href="#" data-dl>Descargar</a>
-    <div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la respuesta anterior</button></div>
-    <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
-    <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
-    <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
-  </div>
-</template>
+<template id="tpl-s1"><div class="card">
+<p><span class="mood-emoji alert">📢</span> {nombre}, ¿recuerdas la aplicación de música que usabas antes? Si aún la tienes en tu teléfono, puedes desinstalarla.</p>
+<p><span class="mood-emoji success">🚀</span> {nombre}, esta nueva aplicación hace lo mismo y se actualiza constantemente. Por el momento está funcionando al 100 %.</p>
+<p><b>{nombre}, ¿te animas a probarla?</b></p>
+<div class="row"><button class="yes" type="button" onclick="show('s2')">Sí, quiero probarla 🙌</button><button class="no" type="button" onclick="show('n1')">No, gracias</button></div>
+</div></template>
+<template id="tpl-s2"><div class="card">
+<p><span class="mood-emoji success">🎉</span> {nombre}, ¡muchas gracias por darle una oportunidad! Me alegra que estés dispuesto a probar las aplicaciones que comparto. Espero que disfrutes muchísimo tu nueva aplicación de música.</p>
+<p><span class="mood-emoji coffee">☕</span> {nombre}, si te nace, puedes apoyarme con un café. Buscar, probar y compartir este tipo de aplicaciones lleva tiempo y esfuerzo, pero no es necesario; lo importante es que disfrutes la aplicación.</p>
+<div class="row"><button class="yes" type="button" onclick="show('d1')">Quiero invitarte un café ☕</button><button class="no" type="button" onclick="show('d2')">Ahora no</button></div>
+</div></template>
+<template id="tpl-d1"><div class="card">
+<p><span class="heart" aria-label="Corazón animado">❤️</span> <span class="mood-emoji party">✨</span></p>
+<p>{nombre}, ¡muchísimas gracias por ese detalle y por tu apoyo! De verdad lo valoro. Que te nazca de corazón; no es necesario. Tu confianza y que disfrutes las aplicaciones también significan mucho.</p>
+<p class="muted">📲 Aquí tienes tu aplicación:</p><a class="dl" href="#" data-dl>📥 Descargar aplicación</a>
+<div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
+<div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+<div class="entertainment-promo">
+      <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces nuestra nueva aplicación <b>Zona de Entretenimiento</b>?</p>
+      <p style="text-align:center">¡Atrévete a probarla! Películas y series sin registro y sin publicidad. Únicamente necesitas Telegram.</p>
+      <p style="text-align:center"><b>✨ Este mes tenemos este pequeño estreno.</b></p>
+      <button class="yes" type="button" onclick="mostrarEstreno()">▶️ Ver estreno</button>
+    </div></div></template>
+<template id="tpl-d2"><div class="card">
+<p><span class="mood-emoji success">🤝</span> {nombre}, no te preocupes, no es necesario. Gracias por darle una oportunidad a la aplicación y por estar aquí.</p>
+<p class="muted">📲 Aquí tienes tu aplicación:</p><a class="dl" href="#" data-dl>📥 Descargar aplicación</a>
+<div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
+<div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+<div class="entertainment-promo">
+      <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces nuestra nueva aplicación <b>Zona de Entretenimiento</b>?</p>
+      <p style="text-align:center">¡Atrévete a probarla! Películas y series sin registro y sin publicidad. Únicamente necesitas Telegram.</p>
+      <p style="text-align:center"><b>✨ Este mes tenemos este pequeño estreno.</b></p>
+      <button class="yes" type="button" onclick="mostrarEstreno()">▶️ Ver estreno</button>
+    </div></div></template>
+<template id="tpl-n1"><div class="card">
+<p><span class="mood-emoji think">🙂</span> {nombre}, está bien, respeto tu decisión. Quizá prefieres seguir usando otras aplicaciones que piden registros o ponen publicidad y condiciones para utilizarlas. Esta alternativa es gratuita y busca facilitarte las cosas.</p>
+<p><span class="mood-emoji bye">👋</span> {nombre}, sigue disfrutando de las aplicaciones que prefieras. Si cambias de opinión, aquí tienes la nueva aplicación para probarla.</p>
+<a class="dl" href="#" data-dl>📥 Descargar aplicación</a>
+<div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la respuesta anterior</button></div>
+<div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+<div class="entertainment-promo">
+      <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces nuestra nueva aplicación <b>Zona de Entretenimiento</b>?</p>
+      <p style="text-align:center">¡Atrévete a probarla! Películas y series sin registro y sin publicidad. Únicamente necesitas Telegram.</p>
+      <p style="text-align:center"><b>✨ Este mes tenemos este pequeño estreno.</b></p>
+      <button class="yes" type="button" onclick="mostrarEstreno()">▶️ Ver estreno</button>
+    </div></div></template>
 
 <script>
 
@@ -420,7 +420,6 @@ document.getElementById("enterApp").addEventListener("click",function(){
     loader.remove();
     document.body.classList.remove("intro-lock");
     document.getElementById("appContent").classList.add("entered");
-    if(nombre){show("s1");}
   },7000);
 });
 
@@ -495,6 +494,8 @@ function show(id){
   if(firstButton)firstButton.focus();
 
 }
+function mostrarEstreno(){var m=document.getElementById("estrenoModal");personalizarTextos(m);m.classList.add("open");m.setAttribute("aria-hidden","false");}
+function cerrarEstreno(){var m=document.getElementById("estrenoModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");}
 function apagarWeb(){
   cerrarModal();
   document.getElementById("tvExit").classList.add("active");
@@ -521,11 +522,12 @@ function personalizarTextos(root){
   }
 }
 function aplicarNombre(){
-  document.getElementById("s0").classList.add("hidden");
   document.querySelector("#s0 h1").textContent="¡Qué gusto tenerte aquí, "+nombre+"!";
   document.getElementById("newVisitor").classList.add("hidden");
   document.getElementById("returningVisitor").classList.remove("hidden");
-  document.getElementById("personalWelcome").textContent="¡Hola, "+nombre+"! Tu espacio en Cedillo Bot ya está listo.";
+  document.getElementById("personalWelcome").textContent="¡Qué gusto tenerte de vuelta, "+nombre+"! Gracias por regresar. 👋";
+  var rq=document.getElementById("returnQuestion");
+  if(rq)rq.textContent=nombre+", ¿ya te decidiste a usar la nueva aplicación de música?";
 }
 function paso1(){
   var escrito=nombreLimpio(document.getElementById("nombre").value);
@@ -533,6 +535,7 @@ function paso1(){
   nombre=escrito;
   try{localStorage.setItem(STORAGE_NAME_KEY,nombre);}catch(e){}
   aplicarNombre();
+  document.getElementById("s0").classList.add("hidden");
   show("s1");
 }
 function cambiarNombre(){
