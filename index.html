@@ -138,7 +138,7 @@ body.intro-lock{overflow:hidden}
 .intro-enter:hover{background:#a91828}
 @keyframes introRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes introDraw{to{transform:scaleX(1)}}
-#splashCurtain{position:absolute;inset:0;z-index:5;background:#cc1f2f;box-shadow:0 20px 60px #0009;animation:introCurtain 3.1s cubic-bezier(.76,0,.24,1) 1.05s forwards}
+#splashCurtain{pointer-events:none;position:absolute;inset:0;z-index:5;background:#cc1f2f;box-shadow:0 20px 60px #0009;animation:introCurtain 3.1s cubic-bezier(.76,0,.24,1) 1.05s forwards}
 #splashCurtain:after{content:"";position:absolute;left:50%;top:35%;width:3px;height:40vh;background:linear-gradient(#fff,transparent);opacity:.8;transform:translateX(-50%)}
 #splashPlane{position:absolute;left:50%;top:110%;width:62px;height:72px;transform:translateX(-50%);animation:introPlane 3.8s cubic-bezier(.45,0,.2,1) .1s forwards}
 #splashPlane svg{width:100%;height:100%;filter:drop-shadow(8px 10px 2px #0004);transform:rotate(90deg)}
@@ -269,7 +269,7 @@ body.intro-lock{overflow:hidden}
     <p class="intro-brand">C.E.D.I.L.L.O. BOT</p>
     <h1 class="intro-title">Bienvenido a<br><span>Cedillo Bot.</span></h1>
     <span class="intro-rule"></span>
-    <button class="intro-enter" id="enterApp" type="button" onclick="entrarAlBot()">Entrar</button>
+    <button class="intro-enter" id="enterApp" type="button" onclick="document.body.classList.remove('intro-lock');document.getElementById('appContent').classList.add('entered');document.getElementById('introScreen').remove();document.getElementById('cedilloLoader').remove();">Entrar</button>
   </section>
 </div>
 
