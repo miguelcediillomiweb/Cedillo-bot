@@ -514,49 +514,36 @@ function actualizarSaludoYHora(){
   var hora = ahora.getHours();
   var saludo = hora < 12 ? "¡Buenos días!" : hora < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
   var emoji = hora < 12 ? "☀️" : hora < 19 ? "⛅" : "🌛";
-  document.getElementById("greeting").textContent = nombre ? saludo.replace("!", ", "+nombre+"!") : saludo;
-  document.getElementById("greetingEmoji").textContent = emoji;
-  var diaSemana = new Intl.DateTimeFormat("es-MX",{weekday:"long"}).format(ahora);
-  var mes = new Intl.DateTimeFormat("es-MX",{month:"long"}).format(ahora);
-  document.getElementById("calendarDay").textContent = diaSemana.toLocaleUpperCase("es-MX");
-  document.getElementById("calendarMonth").textContent = mes.toLocaleUpperCase("es-MX");
-  document.getElementById("calendarNumber").textContent = String(ahora.getDate()).padStart(2,"0");
-  document.getElementById("calendarYear").textContent = ahora.getFullYear();
+  var greeting=document.getElementById("greeting");
+  var greetingEmoji=document.getElementById("greetingEmoji");
+  var calendarDay=document.getElementById("calendarDay");
+  var calendarMonth=document.getElementById("calendarMonth");
+  var calendarNumber=document.getElementById("calendarNumber");
+  var calendarYear=document.getElementById("calendarYear");
+  if(greeting)greeting.textContent=nombre?saludo.replace("!",", "+nombre+"!"):saludo;
+  if(greetingEmoji)greetingEmoji.textContent=emoji;
+  if(calendarDay)calendarDay.textContent=new Intl.DateTimeFormat("es-MX",{weekday:"long"}).format(ahora).toLocaleUpperCase("es-MX");
+  if(calendarMonth)calendarMonth.textContent=new Intl.DateTimeFormat("es-MX",{month:"long"}).format(ahora).toLocaleUpperCase("es-MX");
+  if(calendarNumber)calendarNumber.textContent=String(ahora.getDate()).padStart(2,"0");
+  if(calendarYear)calendarYear.textContent=String(ahora.getFullYear());
   actualizarDigitos("clockHours",String(hora).padStart(2,"0"));
   actualizarDigitos("clockMinutes",String(ahora.getMinutes()).padStart(2,"0"));
   actualizarDigitos("clockSeconds",String(ahora.getSeconds()).padStart(2,"0"));
 }
 function actualizarDigitos(id,valor){
   var grupo=document.getElementById(id);
-  Array.from(grupo.children).forEach(function(celda,i){
-    var actual=celda.querySelector(".digit-next")||celda.querySelector(".digit-current");
-    if(actual && actual.textContent===valor[i])return;
-    var anterior=celda.querySelector(".digit-current");
-    if(!anterior){
-      celda.textContent=valor[i];
-      celda.classList.remove("roll");
-      return;
-    }
-    celda.classList.remove("roll");
-    celda.replaceChildren();
-    var actualSpan=document.createElement("span");
-    actualSpan.className="digit-current";
-    actualSpan.textContent=anterior.textContent;
-    var siguiente=document.createElement("span");
-    siguiente.className="digit-next";
-    siguiente.textContent=valor[i];
-    celda.append(actualSpan,siguiente);
-    void celda.offsetWidth;
-    celda.classList.add("roll");
-    window.setTimeout(function(){
-      celda.classList.remove("roll");
-      celda.textContent=valor[i];
-      celda.innerHTML='<span class="digit-current">'+valor[i]+'</span>';
-    },340);
-  });
+  if(!grupo)return;
+  var celdas=grupo.querySelectorAll(".clock-digit");
+  for(var i=0;i<celdas.length&&i<valor.length;i++){
+    var digito=valor.charAt(i);
+    if(celdas[i].textContent!==digito)celdas[i].textContent=digito;
+  }
 }
 actualizarSaludoYHora();
-setInterval(actualizarSaludoYHora,250);
+window.setInterval(actualizarSaludoYHora,1000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)actualizarSaludoYHora();
+});
 function show(id){
   if(id==="s1"||id==="n1")window.cedilloDecisionTomada=true;
   var template = document.getElementById("tpl-"+id);
