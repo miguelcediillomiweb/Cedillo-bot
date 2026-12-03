@@ -242,6 +242,15 @@ body.intro-lock{overflow:hidden}
 @keyframes loaderFinish{0%,94%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#cedilloLoader .face__eyes,#cedilloLoader .face__eye-lid,#cedilloLoader .face__mouth-left,#cedilloLoader .face__mouth-right,#cedilloLoader .face__nose,#cedilloLoader .face__pupil{animation:none}.welcome-frame{animation:none}}
 
+
+/* Robot flotante de salida: sin tarjeta ni fondo */
+#robotExitHint{position:fixed;z-index:15;display:none;align-items:center;gap:7px;max-width:min(190px,48vw);padding:4px 8px 4px 4px;border:1px solid #bd4b32;border-radius:16px;background:#171b20ee;color:#fff;box-shadow:0 5px 20px #0005;font:700 11px/1.25 system-ui,Arial,sans-serif;text-align:left;cursor:pointer;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .2s,transform .2s;touch-action:manipulation}
+#robotExitHint.visible{display:flex;opacity:1;transform:translateY(0) scale(1)}
+#robotExitHint img{display:block;width:clamp(54px,16vw,82px);height:auto;max-height:92px;object-fit:contain;background:transparent;mix-blend-mode:screen;flex:none}
+#robotExitHint span{display:block}
+#robotExitHint:focus-visible{outline:3px solid #ffd2a1;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#robotExitHint{transition:none}}
+
 </style>
 </head>
 <body class="intro-lock">
@@ -332,6 +341,10 @@ body.intro-lock{overflow:hidden}
   </section>
 </div>
 <div class="tv-exit" id="tvExit" aria-hidden="true"></div>
+<button id="robotExitHint" type="button" aria-label="Salir de la web Cedillo Bot">
+  <img src="img/robot-salir/giphy%20(1).gif" alt="" aria-hidden="true">
+  <span>Salir de la web Cedillo Bot</span>
+</button>
 <div class="modal" id="estrenoModal" role="dialog" aria-modal="true" aria-hidden="true">
 <section class="modal-panel"><button class="modal-close" type="button" aria-label="Cerrar estreno" onclick="cerrarEstreno()">×</button>
 <div class="card" style="text-align:center"><h2>🎬 Próximo estreno</h2><p>Estamos preparando el comercial de Zona de Entretenimiento.</p><p>Muy pronto podrás verlo aquí, {nombre}. ¡Espéralo!</p><button class="yes" type="button" onclick="cerrarEstreno()">Entendido</button></div></section></div>
@@ -408,6 +421,60 @@ function enhanceSparkleButtons(root){
   });
 }
 enhanceSparkleButtons(document);
+
+
+/* Aviso animado de salida: primer aviso a los 15 s desde que se abrió la página.
+   Se aplaza mientras hay ventanas, decisiones o campos en uso. */
+(function(){
+  var aviso=document.getElementById("robotExitHint");
+  var gif=aviso.querySelector("img");
+  var duracionGif=4000;
+  var primerAviso=true;
+  var posiciones=[
+    {top:"12px",left:"12px"},{top:"12px",right:"12px"},
+    {bottom:"16px",left:"12px"},{bottom:"16px",right:"12px"},
+    {top:"28%",left:"10px"},{top:"28%",right:"10px"}
+  ];
+  function medirDuracionGif(){
+    fetch(gif.src).then(function(r){return r.arrayBuffer();}).then(function(buf){
+      var b=new Uint8Array(buf),total=0;
+      for(var i=0;i<b.length-7;i++){
+        if(b[i]===0x21&&b[i+1]===0xF9&&b[i+2]===0x04){
+          var centisegundos=b[i+4]|(b[i+5]<<8);
+          total+=centisegundos*10;
+        }
+      }
+      if(total>0)duracionGif=Math.max(700,Math.min(total,15000));
+    }).catch(function(){});
+  }
+  function puedeMostrarse(){
+    var modalAbierto=document.querySelector(".modal.open");
+    var intro=document.getElementById("introScreen");
+    var loader=document.getElementById("cedilloLoader");
+    var campo=document.activeElement;
+    return !modalAbierto && (!intro || !intro.isConnected) &&
+      (!loader || !loader.isConnected) &&
+      !(campo && /^(INPUT|TEXTAREA|SELECT)$/.test(campo.tagName));
+  }
+  function mostrar(){
+    if(!puedeMostrarse()){window.setTimeout(mostrar,900);return;}
+    var p=posiciones[Math.floor(Math.random()*posiciones.length)];
+    aviso.style.top="";aviso.style.right="";aviso.style.bottom="";aviso.style.left="";
+    Object.keys(p).forEach(function(k){aviso.style[k]=p[k];});
+    aviso.style.display="flex";
+    requestAnimationFrame(function(){aviso.classList.add("visible");});
+    window.setTimeout(function(){
+      aviso.classList.remove("visible");
+      window.setTimeout(function(){
+        aviso.style.display="none";
+        window.setTimeout(mostrar,10000);
+      },220);
+    },duracionGif);
+  }
+  aviso.addEventListener("click",function(){aviso.classList.remove("visible");apagarWeb();});
+  medirDuracionGif();
+  window.setTimeout(mostrar,15000);
+})();
 
 var introScreen=document.getElementById("introScreen");
 document.getElementById("enterApp").addEventListener("click",function(){
