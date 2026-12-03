@@ -452,7 +452,9 @@ enhanceSparkleButtons(document);
     var intro=document.getElementById("introScreen");
     var loader=document.getElementById("cedilloLoader");
     var campo=document.activeElement;
-    return !modalAbierto && (!intro || !intro.isConnected) &&
+    var inicio=document.getElementById("s0");
+    var leyendoDecision=inicio && !inicio.classList.contains("hidden") && !window.cedilloDecisionTomada;
+    return !modalAbierto && !leyendoDecision && (!intro || !intro.isConnected) &&
       (!loader || !loader.isConnected) &&
       !(campo && /^(INPUT|TEXTAREA|SELECT)$/.test(campo.tagName));
   }
@@ -546,6 +548,7 @@ function actualizarDigitos(id,valor){
 actualizarSaludoYHora();
 setInterval(actualizarSaludoYHora,250);
 function show(id){
+  if(id==="s1"||id==="n1")window.cedilloDecisionTomada=true;
   var template = document.getElementById("tpl-"+id);
   if(!template)return;
   var target = document.getElementById("modalContent");
