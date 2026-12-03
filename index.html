@@ -202,6 +202,11 @@ body.intro-lock{overflow:hidden}
   .sparkle-action,.sparkle-action *{animation:none!important;transition:none!important}
   .sparkle-action:is(:hover,:focus-visible),.sparkle-action.sparkle-touched{transform:none}
 }
+
+.exit-action{animation:exitBlink 1.15s steps(2,end) infinite;box-shadow:0 0 0 2px #ffd2a1,0 0 17px #bd4b32a8}
+@keyframes exitBlink{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px #ffd2a1,0 0 9px #bd4b3270}50%{filter:brightness(1.35);box-shadow:0 0 0 3px #fff0d5,0 0 25px #ff4e32}}
+@media(prefers-reduced-motion:reduce){.exit-action{animation:none}}
+
 /* Salida con apagado de televisión */
 .tv-exit{position:fixed;inset:0;z-index:2000;background:#000;opacity:0;visibility:hidden;pointer-events:none}
 .tv-exit.active{visibility:visible;opacity:1;animation:tvBlack .18s linear forwards}
@@ -349,8 +354,10 @@ body.intro-lock{overflow:hidden}
     <p>{nombre}, gracias nuevamente por tu confianza. Que te nazca de tu corazón donarme para un café, pero no es necesario.</p>
     <p class="muted"><span class="mood-emoji tech" aria-hidden="true">📲</span> Aquí tienes el link de descarga del archivo:</p>
     <a class="dl" href="#" data-dl>📥 Descargar</a>
-    <div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la pregunta Sí / No</button></div>
-    <div class="row"><button class="yes" type="button" onclick="apagarWeb()">📺 Salir de la web</button></div>
+    <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
+    <div class="row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+    <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
+    <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
   </div>
 </template>
 <template id="tpl-d2">
@@ -358,8 +365,10 @@ body.intro-lock{overflow:hidden}
     <p><span class="mood-emoji think" aria-hidden="true">😅</span> {nombre}, me lo imaginaba. Hasta donar un café te cuesta, pero está bien.</p>
     <p><span class="mood-emoji success" aria-hidden="true">🤝</span> Aun así, aquí está la aplicación. No me gusta ser envidioso ni pedinche. Dale a descargar y de inmediato se va a instalar en tu teléfono.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
-    <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
-    <div class="row"><button class="yes" type="button" onclick="apagarWeb()">Salir de la web</button></div>
+    <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
+    <div class="row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+    <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
+    <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
   </div>
 </template>
 <template id="tpl-n1">
@@ -367,8 +376,10 @@ body.intro-lock{overflow:hidden}
     <p><span class="mood-emoji party" aria-hidden="true">🙌</span> {nombre}, gracias por tu interés en compartir cosas de tecnología que realmente sirven y no te ponen comerciales o peros al momento de instalarlas.</p>
     <p><span class="mood-emoji bye" aria-hidden="true">👋</span> Sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
-    <div class="row"><button class="no" type="button" onclick="show('s1')">Volver a la pregunta Sí / No</button></div>
-    <div class="row"><button class="yes" type="button" onclick="apagarWeb()">Salir de la web</button></div>
+    <div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la respuesta anterior</button></div>
+    <div class="row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+    <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
+    <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
   </div>
 </template>
 
