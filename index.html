@@ -479,18 +479,33 @@ enhanceSparkleButtons(document);
 })();
 
 var introScreen=document.getElementById("introScreen");
-document.getElementById("enterApp").addEventListener("click",function(){
+var enterButton=document.getElementById("enterApp");
+var entradaIniciada=false;
+function entrarAlBot(){
+  if(entradaIniciada)return;
+  entradaIniciada=true;
   var loader=document.getElementById("cedilloLoader");
-  introScreen.classList.add("leaving");
-  loader.classList.add("active");
+  var app=document.getElementById("appContent");
+  if(enterButton){enterButton.disabled=true;enterButton.textContent="CARGANDO…";}
+  // Mostrar el contenido desde el principio, detrás de la pantalla de carga.
+  if(app)app.classList.add("entered");
+  document.body.classList.remove("intro-lock");
+  if(introScreen)introScreen.classList.add("leaving");
+  if(loader)loader.classList.add("active");
+  // Retirar siempre las pantallas de entrada; no dejar la web bloqueada.
   window.setTimeout(function(){
-    introScreen.remove();
-    loader.classList.remove("active");
-    loader.remove();
+    if(introScreen&&introScreen.isConnected)introScreen.remove();
+    if(loader&&loader.isConnected)loader.remove();
+    if(app)app.classList.add("entered");
     document.body.classList.remove("intro-lock");
-    document.getElementById("appContent").classList.add("entered");
-  },7000);
-});
+  },3200);
+}
+if(enterButton){
+  enterButton.addEventListener("click",entrarAlBot);
+  enterButton.addEventListener("touchend",function(e){
+    if(!entradaIniciada){e.preventDefault();entrarAlBot();}
+  },{passive:false});
+}
 
 // Descarga directa del archivo, sin abrir la vista previa de Drive.
 var DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
