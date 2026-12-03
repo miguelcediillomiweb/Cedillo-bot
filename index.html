@@ -355,7 +355,7 @@ body.intro-lock{overflow:hidden}
     <p class="muted"><span class="mood-emoji tech" aria-hidden="true">📲</span> Aquí tienes el link de descarga del archivo:</p>
     <a class="dl" href="#" data-dl>📥 Descargar</a>
     <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
-    <div class="row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+    <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
     <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
     <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
   </div>
@@ -366,7 +366,7 @@ body.intro-lock{overflow:hidden}
     <p><span class="mood-emoji success" aria-hidden="true">🤝</span> Aun así, aquí está la aplicación. No me gusta ser envidioso ni pedinche. Dale a descargar y de inmediato se va a instalar en tu teléfono.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
     <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
-    <div class="row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+    <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
     <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
     <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
   </div>
@@ -377,7 +377,7 @@ body.intro-lock{overflow:hidden}
     <p><span class="mood-emoji bye" aria-hidden="true">👋</span> Sigue siendo feliz con tus aplicaciones. Aun así, si te interesa, te dejo el botón de descarga, y ojalá cuando ya tengas la aplicación, de mínimo lo agradezcas.</p>
     <a class="dl" href="#" data-dl>Descargar</a>
     <div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la respuesta anterior</button></div>
-    <div class="row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+    <div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
     <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces Cedillo Bot: series y películas?</p>
     <a class="dl" href="https://miguelcediillomiweb.github.io/zona-entretenimiento/" target="_blank" rel="noopener">▶️ Presiona aquí para descubrir Zona de Entretenimiento</a>
   </div>
@@ -485,7 +485,7 @@ function show(id){
   var target = document.getElementById("modalContent");
   target.replaceChildren(template.content.cloneNode(true));
   personalizarTextos(target);
-  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.setAttribute("download","");a.setAttribute("rel","noopener");});
+  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.setAttribute("download","");a.setAttribute("rel","noopener");a.addEventListener("click",function(){var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");});});
   enhanceSparkleButtons(target);
   var modal = document.getElementById("modal");
   modal.classList.add("open");
@@ -493,12 +493,7 @@ function show(id){
   document.body.style.overflow="hidden";
   var firstButton = target.querySelector("button");
   if(firstButton)firstButton.focus();
-  if(["d1","d2","n1"].indexOf(id)!==-1 && !descargaAutomaticaIniciada){
-    descargaAutomaticaIniciada=true;
-    var descarga=document.createElement("a");
-    descarga.href=DOWNLOAD_URL;descarga.setAttribute("download","");descarga.style.display="none";
-    document.body.appendChild(descarga);descarga.click();descarga.remove();
-  }
+
 }
 function apagarWeb(){
   cerrarModal();
