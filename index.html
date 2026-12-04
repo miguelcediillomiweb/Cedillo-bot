@@ -633,5 +633,56 @@ try{
 }catch(e){nombre="";}
 if(nombre)aplicarNombre();
 </script>
+
+<script>
+/* Reloj independiente: toma siempre la fecha y hora local del dispositivo. */
+(function(){
+  function actualizarRelojDelTelefono(){
+    try{
+      var ahora = new Date();
+      if(isNaN(ahora.getTime())) return;
+      var hora = String(ahora.getHours()).padStart(2,"0");
+      var minutos = String(ahora.getMinutes()).padStart(2,"0");
+      var segundos = String(ahora.getSeconds()).padStart(2,"0");
+      var saludo = ahora.getHours() < 12 ? "¡Buenos días!" : ahora.getHours() < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
+      var emoji = ahora.getHours() < 12 ? "☀️" : ahora.getHours() < 19 ? "⛅" : "🌛";
+      var nombreGuardado = "";
+      try { nombreGuardado = (localStorage.getItem("cedilloBotNombre") || "").replace(/[<>]/g,"").trim(); } catch(e) {}
+      var elementos = {
+        greeting: nombreGuardado ? saludo.replace("!",", "+nombreGuardado+"!") : saludo,
+        greetingEmoji: emoji,
+        calendarDay: new Intl.DateTimeFormat("es-MX",{weekday:"long"}).format(ahora).toLocaleUpperCase("es-MX"),
+        calendarMonth: new Intl.DateTimeFormat("es-MX",{month:"long"}).format(ahora).toLocaleUpperCase("es-MX"),
+        calendarNumber: String(ahora.getDate()).padStart(2,"0"),
+        calendarYear: String(ahora.getFullYear())
+      };
+      Object.keys(elementos).forEach(function(id){
+        var nodo = document.getElementById(id);
+        if(nodo) nodo.textContent = elementos[id];
+      });
+      [["clockHours",hora],["clockMinutes",minutos],["clockSeconds",segundos]].forEach(function(par){
+        var grupo = document.getElementById(par[0]);
+        if(!grupo) return;
+        var digitos = grupo.querySelectorAll(".clock-digit");
+        for(var i=0;i<digitos.length && i<par[1].length;i++){
+          if(digitos[i].textContent !== par[1].charAt(i)) digitos[i].textContent = par[1].charAt(i);
+        }
+      });
+      var reloj = document.getElementById("flipClock");
+      if(reloj) reloj.setAttribute("aria-label","Hora local: "+hora+":"+minutos+":"+segundos);
+    }catch(error){
+      console.error("No se pudo actualizar el reloj del teléfono:",error);
+    }
+  }
+  actualizarRelojDelTelefono();
+  window.setInterval(actualizarRelojDelTelefono,1000);
+  window.addEventListener("pageshow",actualizarRelojDelTelefono);
+  window.addEventListener("focus",actualizarRelojDelTelefono);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden) actualizarRelojDelTelefono();
+  });
+})();
+</script>
+
 </body>
 </html>
