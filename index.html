@@ -501,23 +501,42 @@ var entradaIniciada=false;
 function entrarAlBot(){
   if(entradaIniciada)return;
   entradaIniciada=true;
+
   var loader=document.getElementById("cedilloLoader");
   var app=document.getElementById("appContent");
-  // El contenido queda preparado antes de retirar la bienvenida.
-  if(app)app.classList.add("entered");
+
+  // Mostrar el contenido detrás de la pantalla de carga desde el primer momento.
+  if(app){
+    app.classList.add("entered");
+    app.style.display="block";
+  }
   document.body.classList.remove("intro-lock");
-  if(enterButton){enterButton.disabled=true;enterButton.textContent="Entrando…";}
-  if(introScreen)introScreen.classList.add("leaving");
+
+  if(enterButton){
+    enterButton.disabled=true;
+    enterButton.textContent="Entrando…";
+  }
+
+  // Desvanecer y retirar definitivamente la pantalla del avión.
+  if(introScreen){
+    introScreen.classList.add("leaving");
+    window.setTimeout(function(){
+      if(introScreen.isConnected)introScreen.remove();
+    },650);
+  }
+
+  // La carga es breve y termina en una única transición; no hay recarga ni regreso al inicio.
   if(loader)loader.classList.add("active");
-  // Retirar la bienvenida tras su fundido y terminar la carga sin bloquear la página.
-  window.setTimeout(function(){
-    if(introScreen&&introScreen.isConnected)introScreen.remove();
-  },700);
   window.setTimeout(function(){
     if(loader&&loader.isConnected)loader.remove();
-    if(app)app.classList.add("entered");
+    if(introScreen&&introScreen.isConnected)introScreen.remove();
+    if(app){
+      app.classList.add("entered");
+      app.style.display="block";
+    }
     document.body.classList.remove("intro-lock");
-  },7000);
+    window.scrollTo(0,0);
+  },2200);
 }
 // Descarga directa del archivo, sin abrir la vista previa de Drive.
 var DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
