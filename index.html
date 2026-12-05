@@ -286,6 +286,16 @@ body.intro-lock{overflow:hidden}
 }
 #estrenoModal .commercial-video-frame iframe{position:absolute;inset:0;width:100%;height:100%}
 
+#estrenoModal .commercial-video-frame{position:relative}
+.video-fullscreen-button{position:absolute;z-index:6;left:10px;top:10px;
+  padding:10px 14px;border:1px solid #fff9;border-radius:8px;
+  background:#111d;color:#fff;font:700 14px system-ui,sans-serif;
+  cursor:pointer;touch-action:manipulation}
+#videoFrame:fullscreen{width:100vw;height:100vh;height:100dvh;background:#000}
+#videoFrame:fullscreen iframe{position:absolute;inset:0;width:100%;height:100%}
+#videoFrame:fullscreen .video-fullscreen-button{top:env(safe-area-inset-top,10px);left:10px}
+
+
 </style>
 
 <style>
@@ -590,9 +600,27 @@ function reproducirComercial(){
   f.title="Video comercial de Cedillo Bot";
   f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
   f.allowFullscreen=true;
-  var tapa=document.createElement("div");tapa.className="video-cover";tapa.setAttribute("aria-hidden","true");
-  marco.appendChild(f);marco.appendChild(tapa);
+  marco.appendChild(f);
+  var ampliar=document.createElement("button");
+  ampliar.type="button";
+  ampliar.className="video-fullscreen-button";
+  ampliar.textContent="⛶ Ampliar video";
+  ampliar.setAttribute("aria-label","Ver video a pantalla completa");
+  ampliar.addEventListener("click",activarVideoCompleto);
+  marco.appendChild(ampliar);
   if(boton)boton.remove();
+}
+function activarVideoCompleto(){
+  var marco=document.getElementById("videoFrame");
+  if(!marco)return;
+  var entrar=marco.requestFullscreen||marco.webkitRequestFullscreen;
+  if(!entrar){alert("Tu navegador no permite pantalla completa desde aquí. Usa el botón de pantalla completa del reproductor.");return;}
+  var resultado=entrar.call(marco);
+  if(resultado&&typeof resultado.then==="function"){
+    resultado.then(function(){
+      try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){});}catch(e){}
+    }).catch(function(){alert("No se pudo activar pantalla completa. Toca el icono de ampliar del reproductor de Google Drive.");});
+  }
 }
 var descargaAutomaticaIniciada = false;
 var nombre = "";
