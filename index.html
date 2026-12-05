@@ -300,6 +300,7 @@ body.intro-lock{overflow:hidden}
 .video-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video-full .video-cover{position:absolute;top:0;right:0;width:72px;height:72px;background:#000;z-index:2}
 .video-close{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:3;padding:9px 15px;border:1px solid #ffffff80;border-radius:999px;background:#000000b3;color:#fff;font:700 .95rem system-ui,sans-serif}
+#exitCountdown{position:fixed;inset:0;z-index:1999;display:none;align-items:center;justify-content:center;padding:24px;background:#101418e8;color:#fff;text-align:center;font:900 clamp(2rem,10vw,4rem)/1.2 system-ui,sans-serif;text-shadow:0 3px 18px #000;}
 </style>
 
 <style>
@@ -511,11 +512,12 @@ enhanceSparkleButtons(document);
   var gif=aviso.querySelector("img");
   if(!gif){gif=document.createElement("img");gif.src="img/robot-salir/giphy%20(1).gif";gif.alt="";aviso.insertBefore(gif,aviso.firstChild);}
   function puedeMostrarse(){
+    var modalAbierto=document.querySelector(".modal.open")||document.getElementById("videoFull");
     var intro=document.getElementById("introScreen");
     var loader=document.getElementById("cedilloLoader");
     var inicio=document.getElementById("s0");
     var leyendoDecision=inicio && !inicio.classList.contains("hidden") && !window.cedilloDecisionTomada;
-    return !leyendoDecision && (!intro || !intro.isConnected) && (!loader || !loader.isConnected);
+    return !modalAbierto && !leyendoDecision && (!intro || !intro.isConnected) && (!loader || !loader.isConnected);
   }
   function mostrar(){
     if(!puedeMostrarse()){window.setTimeout(mostrar,700);return;}
@@ -690,10 +692,55 @@ function show(id){
 }
 function mostrarEstreno(){var m=document.getElementById("estrenoModal");personalizarTextos(m);m.classList.add("open");m.setAttribute("aria-hidden","false");reproducirComercial();}
 function cerrarEstreno(){cerrarComercial();var m=document.getElementById("estrenoModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");var f=document.getElementById("videoFrame");if(f)f.innerHTML="";}
+var salidaEnCurso=false;
 function apagarWeb(){
+  if(salidaEnCurso)return;
+  salidaEnCurso=true;
   cerrarModal();
-  document.getElementById("tvExit").classList.add("active");
-  window.setTimeout(function(){window.location.replace("about:blank");},1100);
+  cerrarInstalacion();
+  cerrarEstreno();
+  cerrarComercial();
+  var aviso=document.getElementById("exitCountdown");
+  if(!aviso){
+    aviso=document.createElement("div");
+    aviso.id="exitCountdown";
+    aviso.setAttribute("role","status");
+    aviso.setAttribute("aria-live","assertive");
+    document.body.appendChild(aviso);
+  }
+  aviso.style.display="flex";
+  var numero=4;
+  aviso.textContent="🤖 Cerrando la web Cedillo Bot. 4";
+  if("speechSynthesis" in window){
+    try{
+      window.speechSynthesis.cancel();
+      var voz=new SpeechSynthesisUtterance("Cerrando la web Cedillo Bot. Cuatro, tres, dos, uno.");
+      voz.lang="es-MX";voz.rate=0.88;
+      var voces=window.speechSynthesis.getVoices();
+      var espanola=voces.find(function(v){return /^es(-MX)?/i.test(v.lang);});
+      if(espanola)voz.voice=espanola;
+      window.speechSynthesis.speak(voz);
+    }catch(e){}
+  }
+  var cuenta=setInterval(function(){
+    numero--;
+    if(numero>0){aviso.textContent="🤖 Cerrando la web Cedillo Bot. "+numero;return;}
+    clearInterval(cuenta);
+    aviso.textContent="🤖 Cerrando la web Cedillo Bot. 1";
+    window.setTimeout(function(){
+      if("speechSynthesis" in window){try{window.speechSynthesis.cancel();}catch(e){}}
+      aviso.style.display="none";
+      var tv=document.getElementById("tvExit");
+      if(tv)tv.classList.add("active");
+      document.body.style.overflow="hidden";
+      window.setTimeout(function(){
+        document.body.innerHTML="";
+        document.documentElement.style.background="#000";
+        document.body.style.cssText="margin:0;background:#000;min-height:100vh";
+        window.location.replace("about:blank");
+      },4000);
+    },1000);
+  },1000);
 }
 function cerrarModal(){
   var modal=document.getElementById("modal");
