@@ -204,6 +204,7 @@ body.intro-lock{overflow:hidden}
 }
 
 .exit-action{animation:exitBlink 1.15s steps(2,end) infinite;box-shadow:0 0 0 2px #ffd2a1,0 0 17px #bd4b32a8}
+.exit-row{margin-top:16px}.exit-row .exit-action{width:100%;min-height:56px;font-size:1rem;letter-spacing:.04em}
 @keyframes exitBlink{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px #ffd2a1,0 0 9px #bd4b3270}50%{filter:brightness(1.35);box-shadow:0 0 0 3px #fff0d5,0 0 25px #ff4e32}}
 @media(prefers-reduced-motion:reduce){.exit-action{animation:none}}
 
@@ -447,36 +448,39 @@ html.cedillo-entrada-completada #appContent{display:block!important}
 <p>{nombre}, ¡muchísimas gracias por ese detalle y por tu apoyo! De verdad lo valoro. Que te nazca de corazón; no es necesario. Tu confianza y que disfrutes las aplicaciones también significan mucho.</p>
 <p class="muted">📲 Aquí tienes tu aplicación:</p><a class="dl" href="#" data-dl>📥 Descargar aplicación</a>
 <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
-<div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
 <div class="entertainment-promo">
       <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces nuestra nueva aplicación <b>Zona de Entretenimiento</b>?</p>
       <p style="text-align:center">¡Atrévete a probarla! Películas y series sin registro y sin publicidad. Únicamente necesitas Telegram.</p>
       <p style="text-align:center"><b>✨ Este mes tenemos este pequeño estreno.</b></p>
       <button class="yes" type="button" onclick="mostrarEstreno()">▶️ Ver estreno</button>
-    </div></div></template>
+    </div>
+<div class="row exit-row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+</div></template>
 <template id="tpl-d2"><div class="card">
 <p><span class="mood-emoji success">🤝</span> {nombre}, no te preocupes, no es necesario. Gracias por darle una oportunidad a la aplicación y por estar aquí.</p>
 <p class="muted">📲 Aquí tienes tu aplicación:</p><a class="dl" href="#" data-dl>📥 Descargar aplicación</a>
 <div class="row"><button class="no" type="button" onclick="show('s2')">↩️ Volver a la respuesta anterior</button></div>
-<div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
 <div class="entertainment-promo">
       <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces nuestra nueva aplicación <b>Zona de Entretenimiento</b>?</p>
       <p style="text-align:center">¡Atrévete a probarla! Películas y series sin registro y sin publicidad. Únicamente necesitas Telegram.</p>
       <p style="text-align:center"><b>✨ Este mes tenemos este pequeño estreno.</b></p>
       <button class="yes" type="button" onclick="mostrarEstreno()">▶️ Ver estreno</button>
-    </div></div></template>
+    </div>
+<div class="row exit-row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+</div></template>
 <template id="tpl-n1"><div class="card">
 <p><span class="mood-emoji think">🙂</span> {nombre}, está bien, respeto tu decisión. Quizá prefieres seguir usando otras aplicaciones que piden registros o ponen publicidad y condiciones para utilizarlas. Esta alternativa es gratuita y busca facilitarte las cosas.</p>
 <p><span class="mood-emoji bye">👋</span> {nombre}, sigue disfrutando de las aplicaciones que prefieras. Si cambias de opinión, aquí tienes la nueva aplicación para probarla.</p>
 <a class="dl" href="#" data-dl>📥 Descargar aplicación</a>
 <div class="row"><button class="no" type="button" onclick="show('s1')">↩️ Volver a la respuesta anterior</button></div>
-<div class="row"><button class="yes exit-action hidden" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
 <div class="entertainment-promo">
       <p class="muted" style="margin-top:20px;text-align:center">🎬 {nombre}, ¿y tú ya conoces nuestra nueva aplicación <b>Zona de Entretenimiento</b>?</p>
       <p style="text-align:center">¡Atrévete a probarla! Películas y series sin registro y sin publicidad. Únicamente necesitas Telegram.</p>
       <p style="text-align:center"><b>✨ Este mes tenemos este pequeño estreno.</b></p>
       <button class="yes" type="button" onclick="mostrarEstreno()">▶️ Ver estreno</button>
-    </div></div></template>
+    </div>
+<div class="row exit-row"><button class="yes exit-action" type="button" onclick="apagarWeb()">📺 Salir de esta web</button></div>
+</div></template>
 
 <script>
 
@@ -720,6 +724,9 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden)actualizarSaludoYHora();
 });
 function show(id){
+  // Si el comercial está reproduciéndose, conserva su reproducción al cambiar la respuesta.
+  var videoActivo=document.querySelector("#videoFull video");
+  var comercialEstabaReproduciendo=!!(videoActivo&&!videoActivo.paused&&!videoActivo.ended);
   if(id==="s1"||id==="n1")window.cedilloDecisionTomada=true;
   var template = document.getElementById("tpl-"+id);
   if(!template)return;
@@ -734,6 +741,9 @@ function show(id){
   document.body.style.overflow="hidden";
   var firstButton = target.querySelector("button");
   if(firstButton)firstButton.focus();
+  if(comercialEstabaReproduciendo&&videoActivo&&videoActivo.paused){
+    videoActivo.play().catch(function(error){console.warn("El navegador no permitió reanudar el comercial automáticamente:",error);});
+  }
 
 }
 function mostrarEstreno(){reproducirComercial();}
