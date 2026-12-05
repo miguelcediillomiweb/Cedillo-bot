@@ -573,9 +573,7 @@ function entrarAlBot(){
   },2200);
 }
 // Descarga directa del archivo, sin abrir la vista previa de Drive.
-var APK_ID = "1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
-var VIDEO_ID = "135IgK7qoZgRAaosqiLSngqvEpO9sNL-u";
-var DOWNLOAD_URL = "https://drive.usercontent.google.com/download?id="+APK_ID+"&export=download&confirm=t";
+var DOWNLOAD_URL = "https://github.com/miguelcediillomiweb/Cedillo-bot/releases/download/untagged-9aaa496bc5e586dfc038/Zona-Entretenimiento.apk";
 function iniciarDescarga(){
   // Inicia la descarga en segundo plano sin sacar al cliente de Cedillo Bot.
   var anterior=document.getElementById("descargaAPKFrame");
@@ -600,7 +598,7 @@ function iniciarDescarga(){
 function mostrarInstalacion(){
   var m=document.getElementById("instalacionModal");
   var a=document.getElementById("descargaManual");
-  if(a){a.href="descarga.html";a.target="_blank";a.rel="noopener noreferrer";}
+  if(a){a.href=DOWNLOAD_URL;a.removeAttribute("target");a.rel="noopener noreferrer";}
   personalizarTextos(m);
   m.classList.add("open");m.setAttribute("aria-hidden","false");
 }
@@ -684,7 +682,7 @@ function activarVideoCompleto(){
 var descargaAutomaticaIniciada = false;
 var nombre = "";
 var STORAGE_NAME_KEY = "cedilloBotNombre";
-document.querySelectorAll("[data-dl]").forEach(function(a){a.href = "descarga.html";a.target="_blank";a.setAttribute("rel","noopener noreferrer");});
+document.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.removeAttribute("target");a.setAttribute("rel","noopener noreferrer");});
 
 function actualizarSaludoYHora(){
   var ahora = new Date();
@@ -728,7 +726,7 @@ function show(id){
   var target = document.getElementById("modalContent");
   target.replaceChildren(template.content.cloneNode(true));
   personalizarTextos(target);
-  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = "descarga.html";a.target = "_blank";a.setAttribute("rel","noopener noreferrer");a.addEventListener("click",function(){var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");});});
+  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.removeAttribute("target");a.setAttribute("rel","noopener noreferrer");a.addEventListener("click",function(){var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");});});
   enhanceSparkleButtons(target);
   var modal = document.getElementById("modal");
   modal.classList.add("open");
