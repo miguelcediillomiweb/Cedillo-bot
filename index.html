@@ -384,6 +384,22 @@ html.cedillo-entrada-completada #appContent{display:block!important}
 <section class="modal-panel"><button class="modal-close" type="button" aria-label="Cerrar estreno" onclick="cerrarEstreno()">×</button>
 <div class="card" style="text-align:center"><h2>🎬 Próximo estreno</h2><p>Estamos preparando el comercial de Zona de Entretenimiento.</p><p>Muy pronto podrás verlo aquí, {nombre}. ¡Espéralo!</p><button class="yes" type="button" onclick="cerrarEstreno()">Entendido</button></div></section></div>
 
+<div class="modal" id="instalacionModal" role="dialog" aria-modal="true" aria-hidden="true">
+<section class="modal-panel"><button class="modal-close" type="button" aria-label="Cerrar aviso" onclick="cerrarInstalacion()">×</button>
+<div class="card" style="text-align:left"><h2 style="text-align:center">📲 Antes de instalar</h2>
+<p style="text-align:center"><b>{nombre}</b>, tu descarga ya va en camino. Lee esto antes de instalar:</p>
+<ul class="install-list">
+<li>🗑️ Desinstala las otras aplicaciones de música que anteriormente te había dado.</li>
+<li>🔐 Cuando instales esta aplicación, ingresa tu cuenta de Google y en automático se cargarán las listas que ya tengas.</li>
+<li>🟢 Si tienes Spotify, busca la opción dentro de la app y se cargarán tus listas.</li>
+<li>🎧 Esta aplicación no te miente como Spotify. Si realmente tu teléfono puede reproducir las canciones en su más alta fidelidad, lo va a hacer; Spotify te hace creer que te da ese servicio y no es cierto, no te da la fidelidad que quieres.</li>
+<li>📥 También puedes descargar las canciones para oírlas sin internet. Solamente le das descargar y listo.</li>
+<li>⚙️ Mientras más pequeño sea el archivo, más básica es la calidad; mientras más fidelidad, más grande es el archivo. Busca las opciones y configúralas a tu gusto.</li>
+</ul>
+<button class="yes" type="button" onclick="cerrarInstalacion()">Entendido ✅</button>
+<a class="install-fallback" id="descargaManual" href="#" target="_blank" rel="noopener">¿No empezó la descarga? Toca aquí</a>
+</div></section></div>
+
 <template id="tpl-s1"><div class="card">
 <p><span class="mood-emoji alert">📢</span> {nombre}, ¿recuerdas la aplicación de música que usabas antes? Si aún la tienes en tu teléfono, puedes desinstalarla.</p>
 <p><span class="mood-emoji success">🚀</span> {nombre}, esta nueva aplicación hace lo mismo y se actualiza constantemente. Por el momento está funcionando al 100 %.</p>
