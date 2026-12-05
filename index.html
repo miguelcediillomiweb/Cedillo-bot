@@ -345,13 +345,6 @@ html.cedillo-entrada-completada #appContent{display:block!important}
     </div>
   </header>
 
-  <section class="card commercial-video-card" aria-label="Video comercial Cedillo Bot">
-    <h2 class="commercial-video-title">Conoce la experiencia <span>C.E.D.I.L.L.O. BOT</span></h2>
-    <div class="commercial-video-frame" id="videoFrame">
-      <button class="yes video-play" id="videoPlay" type="button" onclick="reproducirComercial()">▶️ Descubre mi comercial</button>
-    </div>
-  </section>
-
   <section class="card" id="s0">
     <h1><span class="mood-emoji tech" aria-hidden="true">🤖</span> Hola de nuevo a <span>C.E.D.I.L.L.O. bot</span></h1>
     <div id="newVisitor">
@@ -382,7 +375,7 @@ html.cedillo-entrada-completada #appContent{display:block!important}
 </button>
 <div class="modal" id="estrenoModal" role="dialog" aria-modal="true" aria-hidden="true">
 <section class="modal-panel"><button class="modal-close" type="button" aria-label="Cerrar estreno" onclick="cerrarEstreno()">×</button>
-<div class="card" style="text-align:center"><h2>🎬 Próximo estreno</h2><p>Estamos preparando el comercial de Zona de Entretenimiento.</p><p>Muy pronto podrás verlo aquí, {nombre}. ¡Espéralo!</p><button class="yes" type="button" onclick="cerrarEstreno()">Entendido</button></div></section></div>
+<div class="card" style="text-align:center"><h2>🎬 Zona de Entretenimiento</h2><div class="commercial-video-frame" id="videoFrame" style="margin-top:14px"></div></div></section></div>
 
 <div class="modal" id="instalacionModal" role="dialog" aria-modal="true" aria-hidden="true">
 <section class="modal-panel"><button class="modal-close" type="button" aria-label="Cerrar aviso" onclick="cerrarInstalacion()">×</button>
@@ -668,8 +661,8 @@ function show(id){
   if(firstButton)firstButton.focus();
 
 }
-function mostrarEstreno(){var m=document.getElementById("estrenoModal");personalizarTextos(m);m.classList.add("open");m.setAttribute("aria-hidden","false");}
-function cerrarEstreno(){var m=document.getElementById("estrenoModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");}
+function mostrarEstreno(){var m=document.getElementById("estrenoModal");personalizarTextos(m);m.classList.add("open");m.setAttribute("aria-hidden","false");reproducirComercial();}
+function cerrarEstreno(){var m=document.getElementById("estrenoModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");var f=document.getElementById("videoFrame");if(f)f.innerHTML="";}
 function apagarWeb(){
   cerrarModal();
   document.getElementById("tvExit").classList.add("active");
@@ -682,7 +675,7 @@ function cerrarModal(){
   document.body.style.overflow="";
 }
 document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)cerrarModal();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){cerrarInstalacion();cerrarModal();}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){cerrarInstalacion();cerrarEstreno();cerrarModal();}});
 
 function nombreLimpio(valor){
   return String(valor||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,40);
