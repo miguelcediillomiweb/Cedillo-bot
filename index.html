@@ -600,7 +600,7 @@ function iniciarDescarga(){
 function mostrarInstalacion(){
   var m=document.getElementById("instalacionModal");
   var a=document.getElementById("descargaManual");
-  if(a){a.href=DOWNLOAD_URL;a.target="_blank";a.rel="noopener noreferrer";}
+  if(a){a.href="descarga.html";a.target="_blank";a.rel="noopener noreferrer";}
   personalizarTextos(m);
   m.classList.add("open");m.setAttribute("aria-hidden","false");
 }
@@ -684,7 +684,7 @@ function activarVideoCompleto(){
 var descargaAutomaticaIniciada = false;
 var nombre = "";
 var STORAGE_NAME_KEY = "cedilloBotNombre";
-document.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.target="_blank";a.setAttribute("rel","noopener noreferrer");});
+document.querySelectorAll("[data-dl]").forEach(function(a){a.href = "descarga.html";a.target="_blank";a.setAttribute("rel","noopener noreferrer");});
 
 function actualizarSaludoYHora(){
   var ahora = new Date();
@@ -728,7 +728,7 @@ function show(id){
   var target = document.getElementById("modalContent");
   target.replaceChildren(template.content.cloneNode(true));
   personalizarTextos(target);
-  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.setAttribute("rel","noopener");a.addEventListener("click",function(ev){ev.preventDefault();iniciarDescarga();var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");mostrarInstalacion();});});
+  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = "descarga.html";a.target = "_blank";a.setAttribute("rel","noopener noreferrer");a.addEventListener("click",function(){var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");});});
   enhanceSparkleButtons(target);
   var modal = document.getElementById("modal");
   modal.classList.add("open");
