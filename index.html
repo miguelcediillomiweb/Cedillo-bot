@@ -451,7 +451,7 @@ html.cedillo-entrada-completada #appContent{display:block!important}
 
 
 function enhanceSparkleButtons(root){
-  (root||document).querySelectorAll("button:not(.modal-close),a.dl").forEach(function(el){
+  (root||document).querySelectorAll("button:not(.modal-close):not(#robotExitHint),a.dl").forEach(function(el){
     if(el.classList.contains("sparkle-action"))return;
     el.classList.add("sparkle-action");
     var label=el.textContent.trim();
@@ -479,6 +479,7 @@ enhanceSparkleButtons(document);
 (function(){
   var aviso=document.getElementById("robotExitHint");
   var gif=aviso.querySelector("img");
+  if(!gif){gif=document.createElement("img");gif.src="img/robot-salir/giphy%20(1).gif";gif.alt="";aviso.insertBefore(gif,aviso.firstChild);}
   var duracionGif=4000;
   var primerAviso=true;
   var posiciones=[
@@ -681,7 +682,7 @@ function cerrarModal(){
   document.body.style.overflow="";
 }
 document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)cerrarModal();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")cerrarModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){cerrarInstalacion();cerrarModal();}});
 
 function nombreLimpio(valor){
   return String(valor||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,40);
