@@ -574,7 +574,42 @@ function entrarAlBot(){
   },2200);
 }
 // Descarga directa del archivo, sin abrir la vista previa de Drive.
-var DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
+var APK_ID = "1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
+var VIDEO_ID = "135IgK7qoZgRAaosqiLSngqvEpO9sNL-u";
+var DOWNLOAD_URL = "https://drive.usercontent.google.com/download?id="+APK_ID+"&export=download&confirm=t";
+function iniciarDescarga(){
+  var f=document.getElementById("descargaFrame");
+  if(f)f.remove();
+  f=document.createElement("iframe");
+  f.id="descargaFrame";f.style.display="none";f.title="Descarga";
+  f.src=DOWNLOAD_URL;
+  document.body.appendChild(f);
+  descargaAutomaticaIniciada=true;
+}
+function mostrarInstalacion(){
+  var m=document.getElementById("instalacionModal");
+  var a=document.getElementById("descargaManual");
+  if(a)a.href=DOWNLOAD_URL;
+  personalizarTextos(m);
+  m.classList.add("open");m.setAttribute("aria-hidden","false");
+}
+function cerrarInstalacion(){
+  var m=document.getElementById("instalacionModal");
+  m.classList.remove("open");m.setAttribute("aria-hidden","true");
+}
+function reproducirComercial(){
+  var marco=document.getElementById("videoFrame");
+  var boton=document.getElementById("videoPlay");
+  if(!marco||marco.querySelector("iframe"))return;
+  var f=document.createElement("iframe");
+  f.src="https://drive.google.com/file/d/"+VIDEO_ID+"/preview";
+  f.title="Video comercial de Cedillo Bot";
+  f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen=true;
+  var tapa=document.createElement("div");tapa.className="video-cover";tapa.setAttribute("aria-hidden","true");
+  marco.appendChild(f);marco.appendChild(tapa);
+  if(boton)boton.remove();
+}
 var descargaAutomaticaIniciada = false;
 var nombre = "";
 var STORAGE_NAME_KEY = "cedilloBotNombre";
