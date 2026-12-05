@@ -262,6 +262,30 @@ body.intro-lock{overflow:hidden}
 .install-list li{margin:0 0 11px;line-height:1.45}
 .install-fallback{display:block;margin-top:10px;text-align:center;font-size:.9rem}
 .commercial-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* El estreno ocupa toda la pantalla; el video aprovecha el espacio disponible */
+#estrenoModal{padding:0;place-items:stretch}
+#estrenoModal .modal-panel{
+  width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;
+  max-width:none;margin:0;padding:58px 0 0;overflow:hidden;border-radius:0;
+  display:flex;flex-direction:column;transform:none;
+}
+#estrenoModal.modal.open .modal-panel{transform:none}
+#estrenoModal .modal-panel:before{display:none}
+#estrenoModal .modal-close{position:absolute;top:10px;right:12px;width:42px;height:42px;
+  background:#171b20;color:#fff;border:1px solid #fff8;font-size:30px}
+#estrenoModal .modal-panel>.card{
+  display:flex;flex:1;min-height:0;flex-direction:column;width:100%;height:100%;
+  padding:0 0  env(safe-area-inset-bottom);margin:0;border:0;border-radius:0;
+}
+#estrenoModal .modal-panel>.card h2{flex:none;margin:0;padding:0 58px 12px 12px;
+  font-size:1rem;line-height:1.2;text-align:left}
+#estrenoModal .commercial-video-frame{
+  flex:1;min-height:0;width:100%;height:auto;aspect-ratio:auto;margin:0!important;
+  border:0;border-radius:0;overflow:hidden;background:#000
+}
+#estrenoModal .commercial-video-frame iframe{position:absolute;inset:0;width:100%;height:100%}
+
 </style>
 
 <style>
