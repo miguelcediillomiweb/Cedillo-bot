@@ -740,9 +740,15 @@ function show(id){
   modal.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
   var firstButton = target.querySelector("button");
-  if(firstButton)firstButton.focus();
-  if(comercialEstabaReproduciendo&&videoActivo&&videoActivo.paused){
-    videoActivo.play().catch(function(error){console.warn("El navegador no permitió reanudar el comercial automáticamente:",error);});
+  // No robar el foco al reproductor: en Android, mover el foco al modal puede interrumpir el video.
+  if(firstButton&&!comercialEstabaReproduciendo)firstButton.focus();
+  // Revisa después de pintar el modal si el navegador pausó el comercial durante la transición.
+  if(comercialEstabaReproduciendo&&videoActivo){
+    requestAnimationFrame(function(){
+      if(videoActivo.isConnected&&videoActivo.paused&&!videoActivo.ended){
+        videoActivo.play().catch(function(error){console.warn("El navegador no permitió reanudar el comercial automáticamente:",error);});
+      }
+    });
   }
 
 }
