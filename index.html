@@ -619,40 +619,32 @@ function reproducirComercial(){
   var video=document.createElement("video");
   video.controls=true;
   video.playsInline=true;
-  video.preload="none";
+  video.preload="auto";
   video.setAttribute("aria-label","Video comercial de Cedillo Bot");
   var estado=document.createElement("div");
   estado.className="video-loading";
-  estado.textContent="Preparando el video… espera a que termine de cargar.";
+  estado.textContent="Cargando video…";
   var cerrar=document.createElement("button");
   cerrar.type="button";cerrar.className="video-close";cerrar.textContent="↩ Regresar a la web";
   cerrar.addEventListener("click",cerrarComercial);
   caja.append(video,estado,cerrar);
   document.body.appendChild(caja);
   document.body.style.overflow="hidden";
-  var controlador=new AbortController();
-  caja._videoAbort=controlador;
-  fetch("media/lv_0_20261204164348.mp4",{cache:"force-cache",signal:controlador.signal})
-    .then(function(respuesta){
-      if(!respuesta.ok)throw new Error("No se pudo cargar el video ("+respuesta.status+").");
-      return respuesta.blob();
-    })
-    .then(function(archivo){
-      if(!document.getElementById("videoFull"))return;
-      video.src=URL.createObjectURL(archivo);
-      video.load();
-      estado.textContent="Video listo. Iniciando reproducción…";
-      return video.play();
-    })
-    .then(function(){
-      if(estado.isConnected)estado.remove();
-    })
-    .catch(function(error){
-      if(error&&error.name==="AbortError")return;
-      if(estado.isConnected)estado.textContent="No se pudo cargar el video completo. Revisa tu conexión e inténtalo de nuevo.";
-      console.error("Error al cargar el video comercial:",error);
-    });
+  video.src="media/lv_0_20261204164348.mp4";
+  var pausaDelUsuario=0;
+  ["pointerdown","touchstart","keydown"].forEach(function(t){video.addEventListener(t,function(){pausaDelUsuario=Date.now();},{passive:true});});
+  video.addEventListener("waiting",function(){estado.textContent="Cargando video…";if(!estado.isConnected)caja.appendChild(estado);});
+  ["playing","canplay"].forEach(function(t){video.addEventListener(t,function(){if(estado.isConnected)estado.remove();});});
+  video.addEventListener("error",function(){estado.textContent="No se pudo cargar el video. Revisa tu conexión e inténtalo de nuevo.";if(!estado.isConnected)caja.appendChild(estado);});
+  video.addEventListener("pause",function(){
+    if(video.ended||document.hidden)return;
+    if(Date.now()-pausaDelUsuario<1500)return;
+    window.setTimeout(function(){if(video.isConnected&&video.paused&&!video.ended&&Date.now()-pausaDelUsuario>1500){video.play().catch(function(){});}},350);
+  });
+  var intento=video.play();
+  if(intento&&intento.catch)intento.catch(function(){if(estado.isConnected)estado.remove();});
 }
+
 function cerrarComercial(){
   var caja=document.getElementById("videoFull");
   var video=caja&&caja.querySelector("video");
