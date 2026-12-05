@@ -244,7 +244,7 @@ body.intro-lock{overflow:hidden}
 
 
 /* Robot flotante de salida: sin tarjeta ni fondo */
-#robotExitHint{position:fixed;z-index:15;display:none;align-items:center;gap:7px;max-width:min(190px,48vw);padding:4px 8px 4px 4px;border:1px solid #bd4b32;border-radius:16px;background:#171b20ee;color:#fff;box-shadow:0 5px 20px #0005;font:700 11px/1.25 system-ui,Arial,sans-serif;text-align:left;cursor:pointer;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .2s,transform .2s;touch-action:manipulation}
+#robotExitHint{position:fixed;right:12px;bottom:14px;top:auto;left:auto;z-index:50;display:none;align-items:center;gap:7px;max-width:min(190px,48vw);padding:4px 8px 4px 4px;border:1px solid #bd4b32;border-radius:16px;background:#171b20ee;color:#fff;box-shadow:0 5px 20px #0005;font:700 11px/1.25 system-ui,Arial,sans-serif;text-align:left;cursor:pointer;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .2s,transform .2s;touch-action:manipulation}
 #robotExitHint.visible{display:flex;opacity:1;transform:translateY(0) scale(1)}
 #robotExitHint img{display:block;width:clamp(54px,16vw,82px);height:auto;max-height:92px;object-fit:contain;background:transparent;mix-blend-mode:screen;flex:none}
 #robotExitHint span{display:block}
@@ -467,59 +467,25 @@ function enhanceSparkleButtons(root){
 enhanceSparkleButtons(document);
 
 
-/* Aviso animado de salida: primer aviso a los 15 s desde que se abrió la página.
-   Se aplaza mientras hay ventanas, decisiones o campos en uso. */
+/* Robot de salida: aparece al terminar la entrada y permanece fijo abajo a la derecha. */
 (function(){
   var aviso=document.getElementById("robotExitHint");
   var gif=aviso.querySelector("img");
   if(!gif){gif=document.createElement("img");gif.src="img/robot-salir/giphy%20(1).gif";gif.alt="";aviso.insertBefore(gif,aviso.firstChild);}
-  var duracionGif=4000;
-  var primerAviso=true;
-  var posiciones=[
-    {top:"12px",left:"12px"},{top:"12px",right:"12px"},
-    {bottom:"16px",left:"12px"},{bottom:"16px",right:"12px"},
-    {top:"28%",left:"10px"},{top:"28%",right:"10px"}
-  ];
-  function medirDuracionGif(){
-    fetch(gif.src).then(function(r){return r.arrayBuffer();}).then(function(buf){
-      var b=new Uint8Array(buf),total=0;
-      for(var i=0;i<b.length-7;i++){
-        if(b[i]===0x21&&b[i+1]===0xF9&&b[i+2]===0x04){
-          var centisegundos=b[i+4]|(b[i+5]<<8);
-          total+=centisegundos*10;
-        }
-      }
-      if(total>0)duracionGif=Math.max(700,Math.min(total,15000));
-    }).catch(function(){});
-  }
   function puedeMostrarse(){
-    var modalAbierto=document.querySelector(".modal.open");
     var intro=document.getElementById("introScreen");
     var loader=document.getElementById("cedilloLoader");
-    var campo=document.activeElement;
     var inicio=document.getElementById("s0");
     var leyendoDecision=inicio && !inicio.classList.contains("hidden") && !window.cedilloDecisionTomada;
-    return !modalAbierto && !leyendoDecision && (!intro || !intro.isConnected) &&
-      (!loader || !loader.isConnected) &&
-      !(campo && /^(INPUT|TEXTAREA|SELECT)$/.test(campo.tagName));
+    return !leyendoDecision && (!intro || !intro.isConnected) && (!loader || !loader.isConnected);
   }
   function mostrar(){
-    if(!puedeMostrarse()){window.setTimeout(mostrar,900);return;}
-    var p=posiciones[Math.floor(Math.random()*posiciones.length)];
-    aviso.style.top="";aviso.style.right="";aviso.style.bottom="";aviso.style.left="";
-    Object.keys(p).forEach(function(k){aviso.style[k]=p[k];});
+    if(!puedeMostrarse()){window.setTimeout(mostrar,700);return;}
+    aviso.style.top="auto";aviso.style.left="auto";aviso.style.right="12px";aviso.style.bottom="14px";
     aviso.style.display="flex";
     requestAnimationFrame(function(){aviso.classList.add("visible");});
-    window.setTimeout(function(){
-      aviso.classList.remove("visible");
-      window.setTimeout(function(){
-        aviso.style.display="none";
-        window.setTimeout(mostrar,10000);
-      },220);
-    },duracionGif);
   }
   aviso.addEventListener("click",function(){aviso.classList.remove("visible");apagarWeb();});
-  medirDuracionGif();
   window.setTimeout(mostrar,15000);
 })();
 
