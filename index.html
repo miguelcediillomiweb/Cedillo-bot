@@ -610,27 +610,46 @@ function reproducirComercial(){
   var caja=document.createElement("div");
   caja.id="videoFull";caja.className="video-full";
   var video=document.createElement("video");
-  video.src="media/lv_0_20261204164348.mp4";
   video.controls=true;
-  video.autoplay=true;
   video.playsInline=true;
-  video.preload="auto";
+  video.preload="none";
   video.setAttribute("aria-label","Video comercial de Cedillo Bot");
+  var estado=document.createElement("div");
+  estado.className="video-loading";
+  estado.textContent="Preparando el video… espera a que termine de cargar.";
   var cerrar=document.createElement("button");
   cerrar.type="button";cerrar.className="video-close";cerrar.textContent="↩ Regresar a la web";
   cerrar.addEventListener("click",cerrarComercial);
-  caja.append(video,cerrar);
+  caja.append(video,estado,cerrar);
   document.body.appendChild(caja);
   document.body.style.overflow="hidden";
-  var pantalla=caja.requestFullscreen||caja.webkitRequestFullscreen;
-  if(pantalla){try{var p=pantalla.call(caja);if(p&&p.catch)p.catch(function(){});}catch(e){}}
-  var reproduccion=video.play();
-  if(reproduccion&&reproduccion.catch)reproduccion.catch(function(){video.controls=true;});
+  var controlador=new AbortController();
+  caja._videoAbort=controlador;
+  fetch("media/lv_0_20261204164348.mp4",{cache:"force-cache",signal:controlador.signal})
+    .then(function(respuesta){
+      if(!respuesta.ok)throw new Error("No se pudo cargar el video ("+respuesta.status+").");
+      return respuesta.blob();
+    })
+    .then(function(archivo){
+      if(!document.getElementById("videoFull"))return;
+      video.src=URL.createObjectURL(archivo);
+      video.load();
+      estado.textContent="Video listo. Iniciando reproducción…";
+      return video.play();
+    })
+    .then(function(){
+      if(estado.isConnected)estado.remove();
+    })
+    .catch(function(error){
+      if(error&&error.name==="AbortError")return;
+      if(estado.isConnected)estado.textContent="No se pudo cargar el video completo. Revisa tu conexión e inténtalo de nuevo.";
+      console.error("Error al cargar el video comercial:",error);
+    });
 }
 function cerrarComercial(){
   var caja=document.getElementById("videoFull");
   var video=caja&&caja.querySelector("video");
-  if(video){video.pause();video.removeAttribute("src");video.load();}
+  if(caja&&caja._videoAbort)caja._videoAbort.abort();\n  if(video){video.pause();if(video.src&&video.src.indexOf("blob:")===0)URL.revokeObjectURL(video.src);video.removeAttribute("src");video.load();}
   if(document.fullscreenElement&&document.exitFullscreen){try{var salida=document.exitFullscreen();if(salida&&salida.catch)salida.catch(function(){});}catch(e){}}
   if(caja)caja.remove();
   var estreno=document.getElementById("estrenoModal");
