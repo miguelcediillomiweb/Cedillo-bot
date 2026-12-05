@@ -296,6 +296,10 @@ body.intro-lock{overflow:hidden}
 #videoFrame:fullscreen .video-fullscreen-button{top:env(safe-area-inset-top,10px);left:10px}
 
 
+.video-full{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
+.video-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-full .video-cover{position:absolute;top:0;right:0;width:72px;height:72px;background:#000;z-index:2}
+.video-close{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:3;padding:9px 15px;border:1px solid #ffffff80;border-radius:999px;background:#000000b3;color:#fff;font:700 .95rem system-ui,sans-serif}
 </style>
 
 <style>
@@ -592,23 +596,28 @@ function cerrarInstalacion(){
   m.classList.remove("open");m.setAttribute("aria-hidden","true");
 }
 function reproducirComercial(){
-  var marco=document.getElementById("videoFrame");
-  var boton=document.getElementById("videoPlay");
-  if(!marco||marco.querySelector("iframe"))return;
+  if(document.getElementById("videoFull"))return;
+  var caja=document.createElement("div");
+  caja.id="videoFull";caja.className="video-full";
   var f=document.createElement("iframe");
   f.src="https://drive.google.com/file/d/"+VIDEO_ID+"/preview";
   f.title="Video comercial de Cedillo Bot";
   f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
   f.allowFullscreen=true;
-  marco.appendChild(f);
-  var ampliar=document.createElement("button");
-  ampliar.type="button";
-  ampliar.className="video-fullscreen-button";
-  ampliar.textContent="⛶ Ampliar video";
-  ampliar.setAttribute("aria-label","Ver video a pantalla completa");
-  ampliar.addEventListener("click",activarVideoCompleto);
-  marco.appendChild(ampliar);
-  if(boton)boton.remove();
+  var tapa=document.createElement("div");tapa.className="video-cover";tapa.setAttribute("aria-hidden","true");
+  var cerrar=document.createElement("button");
+  cerrar.type="button";cerrar.className="video-close";cerrar.textContent="✕ Cerrar";
+  cerrar.addEventListener("click",cerrarComercial);
+  caja.append(f,tapa,cerrar);
+  document.body.appendChild(caja);
+  document.body.style.overflow="hidden";
+  try{if(caja.requestFullscreen)caja.requestFullscreen();}catch(e){}
+}
+function cerrarComercial(){
+  var caja=document.getElementById("videoFull");
+  if(document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen();}catch(e){}}
+  if(caja)caja.remove();
+  document.body.style.overflow="";
 }
 function activarVideoCompleto(){
   var marco=document.getElementById("videoFrame");
@@ -680,7 +689,7 @@ function show(id){
 
 }
 function mostrarEstreno(){var m=document.getElementById("estrenoModal");personalizarTextos(m);m.classList.add("open");m.setAttribute("aria-hidden","false");reproducirComercial();}
-function cerrarEstreno(){var m=document.getElementById("estrenoModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");var f=document.getElementById("videoFrame");if(f)f.innerHTML="";}
+function cerrarEstreno(){cerrarComercial();var m=document.getElementById("estrenoModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");var f=document.getElementById("videoFrame");if(f)f.innerHTML="";}
 function apagarWeb(){
   cerrarModal();
   document.getElementById("tvExit").classList.add("active");
