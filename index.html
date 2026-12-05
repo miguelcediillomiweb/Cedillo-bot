@@ -733,7 +733,7 @@ function show(id){
   var target = document.getElementById("modalContent");
   target.replaceChildren(template.content.cloneNode(true));
   personalizarTextos(target);
-  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.removeAttribute("target");a.setAttribute("rel","noopener noreferrer");a.addEventListener("click",function(){var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");});});
+  target.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.removeAttribute("target");a.setAttribute("rel","noopener noreferrer");a.addEventListener("click",function(ev){ev.preventDefault();iniciarDescarga();var salida=target.querySelector(".exit-action");if(salida)salida.classList.remove("hidden");mostrarInstalacion();});});
   enhanceSparkleButtons(target);
   var modal = document.getElementById("modal");
   modal.classList.add("open");
