@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171b20">
+<title>Descarga | C.E.D.I.L.L.O. bot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#e9e4d8;color:#20252a;font-family:Georgia,"Times New Roman",serif}
+main{width:min(100%,480px);padding:28px 22px;text-align:center;background:#f8f5ed;border:2px solid #bd4b32;border-radius:17px;box-shadow:0 0 0 2px #ffd2a1,0 12px 35px #171b2025}
+h1{font-size:1.8rem;margin:0 0 12px}p{font:1rem/1.55 system-ui,sans-serif;color:#555;margin:0 0 18px}
+a{display:block;margin:12px 0;padding:15px 18px;border-radius:999px;text-decoration:none;font:700 1rem system-ui,sans-serif}
+.download{background:#bd4b32;color:white}.back{border:1px solid #20252a;color:#20252a;background:transparent}
+small{display:block;margin-top:18px;color:#777;font: .82rem/1.5 system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>📥 Tu descarga de Cedillo Bot</h1>
+<p>Estamos iniciando la descarga de la aplicación. Si no comienza automáticamente, toca el botón de descarga.</p>
+<a class="download" id="downloadApk" href="https://drive.usercontent.google.com/download?id=1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd&amp;export=download&amp;confirm=t">⬇️ Descargar APK</a>
+<a class="back" href="./">↩️ Regresar a la web</a>
+<small>Cuando termine la descarga, puedes volver a Cedillo Bot con el botón de arriba.</small>
+</main>
+<script>
+(function(){
+  var enlace=document.getElementById("downloadApk");
+  window.addEventListener("load",function(){
+    window.setTimeout(function(){
+      try{enlace.click();}catch(e){}
+    },700);
+  });
+})();
+</script>
+</body>
+</html>
