@@ -577,18 +577,25 @@ var APK_ID = "1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
 var VIDEO_ID = "135IgK7qoZgRAaosqiLSngqvEpO9sNL-u";
 var DOWNLOAD_URL = "https://drive.usercontent.google.com/download?id="+APK_ID+"&export=download&confirm=t";
 function iniciarDescarga(){
-  var f=document.getElementById("descargaFrame");
-  if(f)f.remove();
-  f=document.createElement("iframe");
-  f.id="descargaFrame";f.style.display="none";f.title="Descarga";
-  f.src=DOWNLOAD_URL;
-  document.body.appendChild(f);
+  // Abrir el enlace directo de Drive desde el toque del usuario.
+  // Evita el iframe oculto, que Chrome Android puede bloquear o dejar esperando.
+  var ventana=window.open(DOWNLOAD_URL,"_blank","noopener,noreferrer");
+  if(!ventana){
+    var enlace=document.createElement("a");
+    enlace.href=DOWNLOAD_URL;
+    enlace.target="_blank";
+    enlace.rel="noopener noreferrer";
+    enlace.style.display="none";
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+  }
   descargaAutomaticaIniciada=true;
 }
 function mostrarInstalacion(){
   var m=document.getElementById("instalacionModal");
   var a=document.getElementById("descargaManual");
-  if(a)a.href=DOWNLOAD_URL;
+  if(a){a.href=DOWNLOAD_URL;a.target="_blank";a.rel="noopener noreferrer";}
   personalizarTextos(m);
   m.classList.add("open");m.setAttribute("aria-hidden","false");
 }
@@ -603,7 +610,7 @@ function reproducirComercial(){
   var caja=document.createElement("div");
   caja.id="videoFull";caja.className="video-full";
   var video=document.createElement("video");
-  video.src="lv_0_20261204164348.mp4";
+  video.src="media/lv_0_20261204164348.mp4";
   video.controls=true;
   video.autoplay=true;
   video.playsInline=true;
@@ -652,7 +659,7 @@ function activarVideoCompleto(){
 var descargaAutomaticaIniciada = false;
 var nombre = "";
 var STORAGE_NAME_KEY = "cedilloBotNombre";
-document.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;});
+document.querySelectorAll("[data-dl]").forEach(function(a){a.href = DOWNLOAD_URL;a.target="_blank";a.setAttribute("rel","noopener noreferrer");});
 
 function actualizarSaludoYHora(){
   var ahora = new Date();
