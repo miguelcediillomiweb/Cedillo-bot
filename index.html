@@ -654,7 +654,8 @@ function reproducirComercial(){
 function cerrarComercial(){
   var caja=document.getElementById("videoFull");
   var video=caja&&caja.querySelector("video");
-  if(caja&&caja._videoAbort)caja._videoAbort.abort();\n  if(video){video.pause();if(video.src&&video.src.indexOf("blob:")===0)URL.revokeObjectURL(video.src);video.removeAttribute("src");video.load();}
+  if(caja&&caja._videoAbort)caja._videoAbort.abort();
+  if(video){video.pause();if(video.src&&video.src.indexOf("blob:")===0)URL.revokeObjectURL(video.src);video.removeAttribute("src");video.load();}
   if(document.fullscreenElement&&document.exitFullscreen){try{var salida=document.exitFullscreen();if(salida&&salida.catch)salida.catch(function(){});}catch(e){}}
   if(caja)caja.remove();
   var estreno=document.getElementById("estrenoModal");
