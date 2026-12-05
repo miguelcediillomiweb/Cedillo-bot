@@ -577,19 +577,24 @@ var APK_ID = "1uYRie9oQoboyOBBttxiDbGKGI7dAfIOd";
 var VIDEO_ID = "135IgK7qoZgRAaosqiLSngqvEpO9sNL-u";
 var DOWNLOAD_URL = "https://drive.usercontent.google.com/download?id="+APK_ID+"&export=download&confirm=t";
 function iniciarDescarga(){
-  // Abrir el enlace directo de Drive desde el toque del usuario.
-  // Evita el iframe oculto, que Chrome Android puede bloquear o dejar esperando.
-  var ventana=window.open(DOWNLOAD_URL,"_blank","noopener,noreferrer");
-  if(!ventana){
-    var enlace=document.createElement("a");
-    enlace.href=DOWNLOAD_URL;
-    enlace.target="_blank";
-    enlace.rel="noopener noreferrer";
-    enlace.style.display="none";
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-  }
+  // Inicia la descarga en segundo plano sin sacar al cliente de Cedillo Bot.
+  var anterior=document.getElementById("descargaAPKFrame");
+  if(anterior)anterior.remove();
+  var marco=document.createElement("iframe");
+  marco.id="descargaAPKFrame";
+  marco.name="descargaAPKFrame";
+  marco.title="Descarga de Cedillo Bot";
+  marco.style.position="fixed";
+  marco.style.width="1px";
+  marco.style.height="1px";
+  marco.style.opacity="0";
+  marco.style.pointerEvents="none";
+  marco.style.left="-10px";
+  marco.style.bottom="0";
+  marco.setAttribute("aria-hidden","true");
+  marco.src=DOWNLOAD_URL;
+  document.body.appendChild(marco);
+  window.setTimeout(function(){if(marco.isConnected)marco.remove();},120000);
   descargaAutomaticaIniciada=true;
 }
 function mostrarInstalacion(){
